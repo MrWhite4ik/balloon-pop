@@ -71,11 +71,23 @@ describe('ChickenComponent', () => {
   });
 
   it('describes the chicken for screen readers', () => {
-    expect(button().getAttribute('aria-label')).toBe('Pop the golden chicken with a crown, sunglasses, a banana');
+    expect(button().getAttribute('aria-label')).toBe('Shoot an egg at the golden chicken with a crown, sunglasses, a banana');
   });
 
-  it('stops, bursts into feathers when clicked, and reports the pop after the burst', fakeAsync(() => {
+  it('asks to be shot at when clicked, without popping', () => {
+    let aimed = 0;
+    component.chickenAimed.subscribe(() => aimed++);
+    const fieldClicks = jasmine.createSpy('field click');
+    fixture.nativeElement.addEventListener('click', fieldClicks);
     button().click();
+    fixture.detectChanges();
+    expect(aimed).toBe(1);
+    expect(component.popped()).toBeFalse();
+    expect(fieldClicks).not.toHaveBeenCalled();
+  });
+
+  it('stops, bursts into feathers when hit, and reports the pop after the burst', fakeAsync(() => {
+    component.pop();
     fixture.detectChanges();
     expect(flight.paused).toBeTrue();
     expect(fixture.nativeElement.querySelectorAll('img').length).toBe(0);
@@ -109,5 +121,26 @@ describe('ChickenComponent', () => {
   it('cleans up its flight when removed', () => {
     fixture.destroy();
     expect(flight.destroyed).toBeTrue();
+  });
+});
+
+describe('ChickenComponent hit areas', () => {
+  it('finds its middle, its tail and a hit box inside its picture', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ChickenComponent],
+      providers: [{ provide: AnimationBuilder, useValue: { build: () => ({ create: () => new FakeFlight() }) } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ChickenComponent);
+    fixture.componentRef.setInput('chicken', { id: 'c', outfit: { skin: 'brown', hat: 'none', eyes: 'normal', item: 'none' } });
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button') as HTMLElement;
+    spyOn(button, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 0, 100, 100));
+    const chicken = fixture.componentInstance;
+    expect(chicken.center()).toEqual({ x: 50, y: 50 });
+    const tail = chicken.tailPoint();
+    expect(tail.x).toBeCloseTo(17.5);
+    expect(tail.y).toBeCloseTo(61.3);
+    const box = chicken.hitBox();
+    expect([box.left, box.top, box.right, box.bottom].map((n) => Math.round(n))).toEqual([18, 18, 82, 82]);
   });
 });

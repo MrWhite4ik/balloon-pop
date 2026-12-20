@@ -12,12 +12,15 @@ import {
 } from '@angular/core';
 import { AnimationBuilder, AnimationPlayer, animate, style } from '@angular/animations';
 import { IChicken } from '../../chicken/chicken';
-import { outfitLayers } from '../../chicken/chicken-art';
+import { SHOOTER_ART, outfitLayers } from '../../chicken/chicken-art';
 import { FEATHER_COLORS, describeOutfit } from '../../chicken/chicken-outfit';
+import { Box, Point, shrink } from '../../eggs/egg-flight';
 
 /** How long the feather burst plays before the chicken is removed. */
 export const POP_DURATION_MS = 450;
 const FEATHER_COUNT = 10;
+/** The picture has empty corners: an egg must land this far inside the box to count. */
+const HIT_MARGIN = 0.18;
 
 @Component({
   selector: 'app-chicken',
@@ -29,9 +32,11 @@ export class ChickenComponent implements OnInit, OnDestroy {
   chicken = input.required<IChicken>();
   @Output() chickenPopped = new EventEmitter<string>();
   @Output() chickenMissed = new EventEmitter<string>();
+  /** The player picked this chicken as a target (click or keyboard). */
+  @Output() chickenAimed = new EventEmitter<void>();
 
   layers = computed(() => outfitLayers(this.chicken().outfit));
-  label = computed(() => `Pop the ${describeOutfit(this.chicken().outfit)}`);
+  label = computed(() => `Shoot an egg at the ${describeOutfit(this.chicken().outfit)}`);
   popped = signal(false);
   feathers: string[] = [];
 
@@ -49,15 +54,44 @@ export class ChickenComponent implements OnInit, OnDestroy {
     this.player?.destroy();
   }
 
+  aim(event: Event): void {
+    // The field behind would treat the same click as a shot at an empty spot.
+    event.stopPropagation();
+    if (!this.popped()) this.chickenAimed.emit();
+  }
+
+  /** Hit by an egg: burst into feathers, then report the pop. */
   pop(): void {
     if (this.popped()) return;
     this.popped.set(true);
     this.player?.pause();
     this.feathers = this.makeFeathers();
-    this.popTimer = setTimeout(
-      () => this.chickenPopped.emit(this.chicken().id),
-      POP_DURATION_MS
-    );
+    this.popTimer = setTimeout(() => this.chickenPopped.emit(this.chicken().id), POP_DURATION_MS);
+  }
+
+  /** Where an egg has to land to hit this chicken, in viewport px. */
+  hitBox(): Box {
+    return shrink(this.box(), HIT_MARGIN);
+  }
+
+  center(): Point {
+    const box = this.box();
+    return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+  }
+
+  /** Where this chicken's own eggs come out (its tail, on the left), in viewport px. */
+  tailPoint(): Point {
+    const box = this.box();
+    return {
+      x: box.left + ((box.right - box.left) * SHOOTER_ART.tail.x) / 100,
+      y: box.top + ((box.bottom - box.top) * SHOOTER_ART.tail.y) / 100,
+    };
+  }
+
+  private box(): Box {
+    const el = this.elRef.nativeElement.firstElementChild as HTMLElement;
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return { left, top, right, bottom };
   }
 
   private fly(): void {
