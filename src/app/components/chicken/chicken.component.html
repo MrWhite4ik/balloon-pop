@@ -1,4 +1,4 @@
-<button type="button" class="chicken" (click)="pop()" [attr.aria-label]="label()" [disabled]="popped()">
+<button type="button" class="chicken" (click)="aim($event)" [attr.aria-label]="label()" [disabled]="popped()">
   @if (!popped()) {
     @for (layer of layers(); track layer.src) {
       <img [src]="layer.src" alt="" draggable="false"

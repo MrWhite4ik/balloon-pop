@@ -93,3 +93,21 @@ export function outfitLayers(outfit: ChickenOutfit, art = CHICKEN_ART): Layer[] 
   ];
   return pieces.filter((piece): piece is ArtPiece => !!piece).map(toLayer);
 }
+
+/**
+ * The player's chicken. The poses use the same frame as the skins, so the feet stay put
+ * when the picture switches. tail is where the egg leaves the fire pose, in % of the box,
+ * for the chicken as drawn (facing right, tail on the left).
+ */
+export const SHOOTER_ART = {
+  stand: `${DIR}/skins/brown.webp`,
+  crouch: `${DIR}/shooter/crouch.webp`,
+  fire: `${DIR}/shooter/fire.webp`,
+  tail: { x: 17.5, y: 61.3 },
+};
+
+/** Stand-ins until the Gemini egg pictures are made. */
+export const EGG_ART = {
+  egg: `${DIR}/eggs/egg.svg`,
+  splat: `${DIR}/eggs/splat.svg`,
+};

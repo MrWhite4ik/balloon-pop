@@ -1,0 +1,59 @@
+:host {
+  position: fixed;
+  left: 50%;
+  bottom: 4px;
+  width: 160px;
+  height: 160px;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Marks your chicken: an orange ring at its feet and a label over its head. */
+:host::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 2%;
+  height: 10%;
+  border-radius: 50%;
+  border: 3px solid #f29b2e;
+  background: rgb(242 155 46 / 20%);
+}
+
+.you {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* All poses are loaded up front and only the current one is shown, so switching never flickers. */
+img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  visibility: hidden;
+  user-select: none;
+}
+
+img.shown {
+  visibility: visible;
+}
+
+img.flipped {
+  transform: scaleX(-1);
+}
+
+/* Hit by an egg: flash red. */
+:host(.hurt) img {
+  filter: sepia(1) saturate(6) hue-rotate(-40deg) brightness(0.9);
+}

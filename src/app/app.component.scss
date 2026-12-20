@@ -1,9 +1,107 @@
-.game-container{
-    display: flex;
-    padding: 0 0 32px 0;
-    margin: 120px auto 0 auto;
-    max-width: 960px;
-    flex-direction: column;
-    align-items: center;
-    flex: 1;
+.toolbar {
+  position: relative;
+  z-index: 3;
+}
+
+.hp-bar {
+  width: 160px;
+  height: 14px;
+  border-radius: 999px;
+  background: #334155;
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  background: #22c55e;
+  transition: width 200ms ease-out;
+}
+
+.hp-fill.low {
+  background: #ef4444;
+}
+
+/* Everything below the toolbar is the field you shoot into. */
+.field {
+  position: fixed;
+  inset: 4rem 0 0 0;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.help {
+  margin: 16px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.egg,
+.splat {
+  position: fixed;
+  translate: -50% -50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.egg {
+  width: 26px;
+}
+
+/* The chickens' eggs are brown, so you can tell them from yours. */
+.egg.enemy {
+  filter: sepia(1) saturate(2.2) brightness(0.72);
+}
+
+.splat {
+  width: 64px;
+  animation: fade 700ms ease-in forwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.game-over {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(15 23 42 / 60%);
+}
+
+.card {
+  min-width: 280px;
+  padding: 32px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card h2 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.card button {
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.card button:focus-visible {
+  outline: 3px solid #f29b2e;
+  outline-offset: 2px;
 }

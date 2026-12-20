@@ -1,18 +1,45 @@
-<div class="toolbar h-16 bg-slate-900 flex items-center text-white px-4 py-2">
-  <span>Balloon Pop - Angular</span>
-</div>
-<main role="main">
-  <div class="game-container">
-    <div class="flex gap-4">
-      @for (chicken of chickens; track chicken.id) {
-        <app-chicken (chickenMissed)="chickenMissHandler($event)" (chickenPopped)="chickenPopHandler($event)" [chicken]="chicken"></app-chicken>
-      }
+<header class="toolbar h-16 bg-slate-900 flex items-center gap-6 text-white px-4 py-2">
+  <span class="flex-1">Balloon Pop - Angular</span>
+  <div class="flex items-center gap-2">
+    <span class="text-sm font-semibold">HP</span>
+    <div class="hp-bar" role="progressbar" aria-label="Health" [attr.aria-valuenow]="hp" aria-valuemin="0" [attr.aria-valuemax]="maxHp">
+      <div class="hp-fill" [class.low]="hp <= 35" [style.width.%]="hpPercent"></div>
     </div>
-    <div class="text-2xl font-bold flex gap-4 fixed">
-      <span>Score: {{ score }}</span>
-      @if(missed){
-        <span>Missed: {{missed}}</span>
-      }
+    <span class="text-sm tabular-nums whitespace-nowrap">{{ hp }} / {{ maxHp }}</span>
+  </div>
+  <span class="font-bold tabular-nums">Score: {{ score }}</span>
+  @if (missed) {
+    <span class="tabular-nums">Missed: {{ missed }}</span>
+  }
+</header>
+
+<main class="field" (click)="onFieldClick($event)">
+  <p class="help">Click to shoot an egg. Move with ← → or A / D to dodge.</p>
+
+  @for (chicken of chickens; track chicken.id) {
+    <app-chicken #chickenView [chicken]="chicken"
+      (chickenAimed)="fireAtChicken(chickenView)"
+      (chickenMissed)="chickenMissHandler($event)"
+      (chickenPopped)="chickenPopHandler($event)"></app-chicken>
+  }
+
+  <app-shooter [pose]="pose" [facing]="facing" [class.hurt]="hurt" [style.left.px]="shooterX"></app-shooter>
+
+  @for (egg of eggs; track egg.id) {
+    <img class="egg" [class.enemy]="egg.owner === 'enemy'" [src]="eggArt.egg" alt=""
+      [style.left.px]="egg.x" [style.top.px]="egg.y" [style.rotate.deg]="egg.spin" />
+  }
+  @for (splat of splats; track splat.id) {
+    <img class="splat" [src]="eggArt.splat" alt="" [style.left.px]="splat.x" [style.top.px]="splat.y" />
+  }
+</main>
+
+@if (gameOver) {
+  <div class="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+    <div class="card">
+      <h2 id="game-over-title">Game over</h2>
+      <p>You scored <strong>{{ score }}</strong>.</p>
+      <button type="button" (click)="restart()" autofocus>Play again</button>
     </div>
   </div>
-</main>
+}
