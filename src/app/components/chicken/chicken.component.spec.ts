@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AnimationBuilder } from '@angular/animations';
 import { ChickenComponent, POP_DURATION_MS } from './chicken.component';
 import { IChicken } from '../../chicken/chicken';
+import { CHICKEN_ART } from '../../chicken/chicken-art';
 
 /** Stands in for the flight animation, so a test decides when the chicken reaches the top. */
 class FakeFlight {
@@ -62,10 +63,10 @@ describe('ChickenComponent', () => {
   it('draws one picture per layer of the outfit', () => {
     const images = Array.from(fixture.nativeElement.querySelectorAll('img')) as HTMLImageElement[];
     expect(images.map((img) => img.getAttribute('src'))).toEqual([
-      'assets/chickens/skins/golden.svg',
-      'assets/chickens/eyes/sunglasses.svg',
-      'assets/chickens/hats/crown.svg',
-      'assets/chickens/items/banana.svg',
+      CHICKEN_ART.skins.golden.src,
+      CHICKEN_ART.eyes.sunglasses.src,
+      CHICKEN_ART.hats.crown.src,
+      CHICKEN_ART.items.banana.src,
     ]);
   });
 

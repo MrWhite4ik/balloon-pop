@@ -1,4 +1,4 @@
-export const SKINS = ['classic', 'brown', 'black', 'golden', 'zombie', 'rainbow'] as const;
+export const SKINS = ['classic', 'brown', 'black', 'golden', 'zombie', 'rainbow', 'silkie', 'polish'] as const;
 export const HATS = ['none', 'party', 'cowboy', 'crown', 'beanie', 'chef'] as const;
 export const EYES = ['normal', 'sunglasses', 'hearts', 'monocle'] as const;
 export const ITEMS = ['none', 'banana', 'duck', 'baguette', 'balloon'] as const;
@@ -22,6 +22,8 @@ const LABELS: Record<Skin | Hat | Eyes | Item, string> = {
   golden: 'golden',
   zombie: 'zombie',
   rainbow: 'rainbow',
+  silkie: 'Silkie',
+  polish: 'Polish',
   none: '',
   normal: '',
   party: 'a party hat',
@@ -40,12 +42,14 @@ const LABELS: Record<Skin | Hat | Eyes | Item, string> = {
 
 /** Feather colour for the pop burst, per skin. */
 export const FEATHER_COLORS: Record<Skin, string> = {
-  classic: '#FFFFFF',
-  brown: '#B9773F',
-  black: '#3D3D46',
-  golden: '#F4C542',
-  zombie: '#A7C97F',
+  classic: '#F4F1EA',
+  brown: '#B8743A',
+  black: '#2B2D2A',
+  golden: '#D4AF37',
+  zombie: '#8E9278',
   rainbow: '#B76BFF',
+  silkie: '#FFFFFF',
+  polish: '#B8743A',
 };
 
 function pick<T>(list: readonly T[], rng: () => number): T {
