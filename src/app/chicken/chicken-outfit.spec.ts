@@ -17,7 +17,7 @@ describe('randomOutfit', () => {
   });
 
   it('picks the last option of every layer when the dice roll just under 1', () => {
-    expect(randomOutfit(() => 0.9999)).toEqual({ skin: 'rainbow', hat: 'chef', eyes: 'monocle', item: 'balloon' });
+    expect(randomOutfit(() => 0.9999)).toEqual({ skin: 'polish', hat: 'chef', eyes: 'monocle', item: 'balloon' });
   });
 
   it('never goes out of range, even if the dice roll exactly 1', () => {
@@ -97,5 +97,12 @@ describe('chicken art files', () => {
       if (!response.ok) missing.push(piece.src);
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('breeds', () => {
+  it('describes Silkie and Polish chickens by breed', () => {
+    expect(describeOutfit({ ...plain, skin: 'silkie' })).toBe('Silkie chicken');
+    expect(describeOutfit({ ...plain, skin: 'polish', hat: 'party' })).toBe('Polish chicken with a party hat');
   });
 });
