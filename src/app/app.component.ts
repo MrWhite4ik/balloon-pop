@@ -1,31 +1,34 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { BalloonComponent } from './components/balloon/balloon.component';
-import { IBalloon } from './balloon.interface';
-import { Balloon } from './balloon.class';
+import { ChickenComponent } from './components/chicken/chicken.component';
+import { IChicken, createChicken } from './chicken/chicken';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, BalloonComponent],
+  imports: [RouterOutlet, ChickenComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  balloonsOnScreen = 3;
-  balloons: IBalloon[] = new Array(this.balloonsOnScreen)
-    .fill(0)
-    .map(() => new Balloon());
+  chickensOnScreen = 3;
+  chickens: IChicken[] = Array.from({ length: this.chickensOnScreen }, () => createChicken());
   score = 0;
   missed = 0;
 
-  balloonPopHandler(balloonId: string) {
+  chickenPopHandler(chickenId: string) {
     this.score++;
-    this.balloons = this.balloons.filter((balloon) =>
-    balloon.id !== balloonId);
-    this.balloons.push(new Balloon())
+    this.replace(chickenId);
   }
-  balloonMissHandler() {
-    this.missed++
+
+  chickenMissHandler(chickenId: string) {
+    this.missed++;
+    this.replace(chickenId);
+  }
+
+  private replace(chickenId: string) {
+    this.chickens = this.chickens
+      .filter((chicken) => chicken.id !== chickenId)
+      .concat(createChicken());
   }
 }

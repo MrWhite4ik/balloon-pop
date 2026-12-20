@@ -4,8 +4,8 @@
 <main role="main">
   <div class="game-container">
     <div class="flex gap-4">
-      @for (balloon of balloons; track balloon.id) {
-        <app-balloon (balloonMissed)="balloonMissHandler()" (balloonPopped)="balloonPopHandler($event)" [balloon]="balloon"></app-balloon>
+      @for (chicken of chickens; track chicken.id) {
+        <app-chicken (chickenMissed)="chickenMissHandler($event)" (chickenPopped)="chickenPopHandler($event)" [chicken]="chicken"></app-chicken>
       }
     </div>
     <div class="text-2xl font-bold flex gap-4 fixed">
