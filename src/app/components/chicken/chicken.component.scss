@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.chicken {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.chicken:focus-visible {
+  outline: 3px solid #f29b2e;
+  border-radius: 12px;
+}
+
+img {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.feather {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 22px;
+  margin: -11px 0 0 -5px;
+  border: 1px solid rgb(0 0 0 / 25%);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  animation: burst 450ms ease-out forwards;
+}
+
+@keyframes burst {
+  from {
+    transform: rotate(var(--angle)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateY(calc(var(--dist) * -1)) rotate(var(--spin)) scale(0.6);
+    opacity: 0;
+  }
+}

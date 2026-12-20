@@ -1,0 +1,12 @@
+<button type="button" class="chicken" (click)="pop()" [attr.aria-label]="label()" [disabled]="popped()">
+  @if (!popped()) {
+    @for (layer of layers(); track layer.src) {
+      <img [src]="layer.src" alt="" draggable="false"
+        [style.left.%]="layer.left" [style.top.%]="layer.top" [style.width.%]="layer.width" />
+    }
+  } @else {
+    @for (feather of feathers; track $index) {
+      <span class="feather" [style]="feather"></span>
+    }
+  }
+</button>
