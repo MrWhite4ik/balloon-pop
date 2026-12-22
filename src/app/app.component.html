@@ -14,7 +14,7 @@
 </header>
 
 <main class="field" (click)="onFieldClick($event)">
-  <p class="help">Click to shoot an egg. Move with ← → or A / D to dodge.</p>
+  <p class="help">Click to shoot an egg. Move with ← → or A / D, jump with ↑ or W.</p>
 
   @for (chicken of chickens; track chicken.id) {
     <app-chicken #chickenView [chicken]="chicken"
@@ -23,7 +23,8 @@
       (chickenPopped)="chickenPopHandler($event)"></app-chicken>
   }
 
-  <app-shooter [pose]="pose" [facing]="facing" [class.hurt]="hurt" [style.left.px]="shooterX"></app-shooter>
+  <app-shooter [pose]="pose" [facing]="facing" [walking]="walking" [lift]="lift"
+    [class.hurt]="hurt" [style.left.px]="shooterX"></app-shooter>
 
   @for (egg of eggs; track egg.id) {
     <img class="egg" [class.enemy]="egg.owner === 'enemy'" [src]="eggArt.egg" alt=""

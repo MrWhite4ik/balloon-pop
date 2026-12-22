@@ -1,8 +1,14 @@
 <span class="you">YOU</span>
 @for (p of poses; track p.name) {
-  <div class="pose" [class.shown]="p.name === pose()" [class.flipped]="facing() === 'right'">
+  <div class="pose" [class.shown]="p.name === pose()" [class.flipped]="facing() === 'right'" [class.walking]="walking()">
     <img [src]="p.src" alt="" draggable="false" />
     <img class="cap" [src]="cap.src" alt="" draggable="false"
       [style.left.%]="p.capLeft" [style.top.%]="p.capTop" [style.width.%]="cap.width" />
+    @if (lift() > 0) {
+      @for (wing of p.wings; track wing.kind) {
+        <img [class]="wing.kind" [src]="wing.src" alt="" draggable="false"
+          [style.left.%]="wing.left" [style.top.%]="wing.top" [style.width.%]="wing.width" />
+      }
+    }
   </div>
 }

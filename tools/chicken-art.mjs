@@ -16,10 +16,9 @@
 //   --flip                mirror the result, for pieces that face left (the chickens face right)
 //
 // Prints JSON with the trimmed box, so a piece can be placed on the chicken.
-import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { join, extname } from 'node:path';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { runInChrome } from './run-in-chrome.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -144,28 +143,6 @@ const process_ = async (src, s) => {
   return { source: [w, h], subject: [minX, minY, maxX, maxY], output: [ow, oh], webp: outCanvas.toDataURL('image/webp', 0.9) };
 };
 
-const profile = mkdtempSync(join(tmpdir(), 'chicken-art-'));
-const port = 9400 + Math.floor(Math.random() * 500);
-const browser = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-try {
-  let targets;
-  for (let i = 0; i < 50 && !targets; i++) {
-    try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
-  }
-  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
-  const reply = await new Promise((resolve) => {
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id === 1) resolve(m); };
-    ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: `(${process_})(${JSON.stringify(dataUrl)}, ${JSON.stringify(settings)})`, awaitPromise: true, returnByValue: true } }));
-  });
-  const v = reply.result?.result?.value;
-  if (!v) throw new Error(JSON.stringify(reply.result?.exceptionDetails ?? reply));
-  writeFileSync(output, Buffer.from(v.webp.split(',')[1], 'base64'));
-  console.log(JSON.stringify({ out: output, source: v.source, subject: v.subject, output: v.output }));
-  ws.close();
-} finally {
-  browser.kill();
-  await sleep(300);
-  rmSync(profile, { recursive: true, force: true });
-}
+const v = await runInChrome(chrome, process_, dataUrl, settings);
+writeFileSync(output, Buffer.from(v.webp.split(',')[1], 'base64'));
+console.log(JSON.stringify({ out: output, source: v.source, subject: v.subject, output: v.output }));

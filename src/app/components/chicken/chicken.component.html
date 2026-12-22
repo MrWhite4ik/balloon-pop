@@ -1,9 +1,14 @@
 <button type="button" class="chicken" (click)="aim($event)" [attr.aria-label]="label()" [disabled]="popped()">
   @if (!popped()) {
-    @for (layer of layers(); track layer.src) {
-      <img [src]="layer.src" alt="" draggable="false"
-        [style.left.%]="layer.left" [style.top.%]="layer.top" [style.width.%]="layer.width" />
-    }
+    <span class="body" [class]="pose()" [style.--turn]="facing() === 'left' ? 1 : -1" [style.--tilt.deg]="tilt()">
+      @for (layer of layers(); track $index) {
+        <img [class]="layer.kind" [src]="layer.src" alt="" draggable="false"
+          [style.left.%]="layer.left" [style.top.%]="layer.top" [style.width.%]="layer.width" />
+      }
+      @if (pose() === 'fire') {
+        <span class="puff" [style.left.%]="tail.x" [style.top.%]="tail.y"></span>
+      }
+    </span>
   } @else {
     @for (feather of feathers; track $index) {
       <span class="feather" [style]="feather"></span>

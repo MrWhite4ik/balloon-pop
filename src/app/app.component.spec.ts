@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AnimationBuilder } from '@angular/animations';
 import { AppComponent, CROUCH_MS, FIRE_MS } from './app.component';
+import { IN_SIGHT } from './chicken/chicken';
 import { FRAME_SCHEDULER } from './game-loop';
 import { DEFAULT_GAME_RULES, GAME_RULES, GameRules } from './game-rules';
 import { Box, flightDurationMs } from './eggs/egg-flight';
+import { jumpHeight } from './jump';
 
-// Every chicken shoots in these tests, so their timing is predictable.
-const RULES: GameRules = { ...DEFAULT_GAME_RULES, enemyFireChance: 1 };
+// Every chicken shoots in these tests, 3 s after it appears, so their timing is predictable.
+const RULES: GameRules = { ...DEFAULT_GAME_RULES, enemyFireChance: 1, enemyFireDelayMs: { min: 3000, max: 3000 } };
 const { maxHp: MAX_HP, eggDamage: EGG_DAMAGE, enemyFireDelayMs: ENEMY_FIRE_DELAY_MS, moveSpeed: MOVE_SPEED } = RULES;
 
 const around = (x: number, y: number, r = 30): Box => ({ left: x - r, top: y - r, right: x + r, bottom: y + r });
@@ -160,10 +162,33 @@ describe('AppComponent', () => {
       expect(app.eggs.filter((egg) => egg.owner === 'enemy').length).toBe(3);
     });
 
+    it('turns its back and aims at you first, so you see it coming, and flies on afterwards', () => {
+      const view = app.chickenViews.first;
+      step(ENEMY_FIRE_DELAY_MS.min - RULES.enemyAimMs - 200);
+      expect(view.pose()).toBe('fly');
+      step(RULES.enemyAimMs);
+      expect(view.pose()).toBe('aim');
+      expect(app.eggs.length).toBe(0);
+      step(250);
+      expect(view.pose()).toBe('fire');
+      expect(app.eggs.length).toBe(3);
+      step(FIRE_MS + 50);
+      expect(view.pose()).toBe('fly');
+      expect(app.eggs.length).toBe(3);
+    });
+
     it('their eggs fly slower than yours, so you can dodge them', () => {
       step(ENEMY_FIRE_DELAY_MS.max + 100);
       const egg = app.eggs[0];
       expect(egg.duration).toBeCloseTo(flightDurationMs(egg.from, egg.to) * RULES.enemyEggSlowdown);
+    });
+
+    it('their eggs fly straight out of the tail that points at you', () => {
+      step(ENEMY_FIRE_DELAY_MS.max + 100);
+      const egg = app.eggs[0];
+      step(egg.duration / 2);
+      expect(egg.x).toBeCloseTo((50 + 420) / 2, 0);
+      expect(egg.y).toBeCloseTo((50 + 680) / 2, 0);
     });
 
     it('a popped chicken does not fire', () => {
@@ -238,6 +263,106 @@ describe('AppComponent', () => {
       expect(app.shooterX).toBe(x);
     });
 
+    it('turns to look where it walks, and waddles only while it walks', () => {
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      step(16);
+      // The head leads, so the tail points the other way.
+      expect(app.facing).toBe('left');
+      expect(app.walking).toBeTrue();
+      app.onKeyUp(new KeyboardEvent('keyup', { key: 'ArrowRight' }));
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      step(16);
+      expect(app.facing).toBe('right');
+      app.onKeyUp(new KeyboardEvent('keyup', { key: 'ArrowLeft' }));
+      step(16);
+      expect(app.facing).toBe('right');
+      expect(app.walking).toBeFalse();
+    });
+
+    it('keeps its tail on the target while it shoots, then looks ahead again', fakeAsync(() => {
+      app.shooterX = 300;
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      step(16);
+      app.fireAt({ x: 900, y: 200 });
+      step(16);
+      expect(app.facing).toBe('right');
+      tick(CROUCH_MS + FIRE_MS);
+      step(16);
+      expect(app.facing).toBe('left');
+      app.onKeyUp(new KeyboardEvent('keyup', { key: 'ArrowRight' }));
+    }));
+
+    for (const key of ['w', 'W', 'ArrowUp']) {
+      it(`jumps with ${key} and lands again`, () => {
+        app.onKeyDown(new KeyboardEvent('keydown', { key }));
+        step(16);
+        app.onKeyUp(new KeyboardEvent('keyup', { key }));
+        step(200);
+        expect(app.lift).toBeCloseTo(jumpHeight(0.2, RULES.jumpSpeed, RULES.gravity));
+        expect(app.lift).toBeGreaterThan(80);
+        step(2000);
+        expect(app.lift).toBe(0);
+        step(200);
+        expect(app.lift).toBe(0);
+      });
+    }
+
+    it('a quick tap between two frames still jumps', () => {
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'w' }));
+      app.onKeyUp(new KeyboardEvent('keyup', { key: 'w' }));
+      step(16);
+      step(200);
+      expect(app.lift).toBeGreaterThan(80);
+    });
+
+    it('lands when the game ends in the middle of a jump, and does not jump again', () => {
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'w' }));
+      step(16);
+      step(200);
+      app.gameOver = true;
+      step(2000);
+      step(200);
+      expect(app.lift).toBe(0);
+    });
+
+    it('leaves browser shortcuts like Ctrl+D alone', () => {
+      const event = new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, cancelable: true });
+      app.onKeyDown(event);
+      expect(event.defaultPrevented).toBeFalse();
+      const x = app.shooterX;
+      step(200);
+      expect(app.shooterX).toBe(x);
+    });
+
+    it('jumps again and again while the key is held', () => {
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'w' }));
+      step(16);
+      step(2000);
+      expect(app.lift).toBe(0);
+      step(16);
+      step(200);
+      expect(app.lift).toBeGreaterThan(80);
+      app.onKeyUp(new KeyboardEvent('keyup', { key: 'w' }));
+    });
+
+    it('moves with W, A and D on any keyboard layout', () => {
+      app.shooterX = 200;
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'в', code: 'KeyD' }));
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'ц', code: 'KeyW' }));
+      step(16);
+      step(200);
+      expect(app.shooterX).toBeGreaterThan(200);
+      expect(app.lift).toBeGreaterThan(0);
+    });
+
+    it('stops when the window loses focus, because the key release never arrives', () => {
+      app.onKeyDown(new KeyboardEvent('keydown', { key: 'd' }));
+      app.onBlur();
+      const x = app.shooterX;
+      step(200);
+      expect(app.shooterX).toBe(x);
+    });
+
     it('walks left with A and stays on screen', () => {
       app.shooterX = 200;
       app.onKeyDown(new KeyboardEvent('keydown', { key: 'a' }));
@@ -262,6 +387,28 @@ describe('AppComponent', () => {
       expect(app.missed).toBe(1);
       expect(app.chickens.length).toBe(3);
     });
+  });
+});
+
+describe('AppComponent with chickens that like to wait', () => {
+  it('they still shoot while you can see them, never from above the screen', async () => {
+    const flight = { onDone: () => {}, play: () => {}, pause: () => {}, destroy: () => {} };
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [
+        { provide: AnimationBuilder, useValue: { build: () => ({ create: () => flight }) } },
+        { provide: FRAME_SCHEDULER, useValue: () => () => {} },
+        { provide: GAME_RULES, useValue: { ...DEFAULT_GAME_RULES, enemyFireChance: 1, enemyFireDelayMs: { min: 2500, max: 600000 } } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const app = fixture.componentInstance;
+    const longest = Math.max(...app.chickens.map((chicken) => chicken.flightMs));
+    const t = performance.now();
+    app.tick(t);
+    app.tick(t + longest * IN_SIGHT);
+    expect(app.eggs.length).toBe(3);
   });
 });
 

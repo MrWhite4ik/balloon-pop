@@ -1,13 +1,17 @@
 import {
   MAX_FLIGHT_MS,
+  MAX_TILT,
   MIN_FLIGHT_MS,
+  MIN_TILT,
   arcHeight,
   eggPosition,
   eggSpin,
   flightDurationMs,
   isInside,
   shrink,
+  tailPoint,
   tailToward,
+  tiltToward,
 } from './egg-flight';
 
 describe('egg flight', () => {
@@ -24,6 +28,12 @@ describe('egg flight', () => {
     expect(middle.x).toBe(300);
     expect(middle.y).toBeCloseTo(350 - arcHeight(from, to));
     expect(eggPosition(from, to, 0.25).y).toBeGreaterThan(middle.y);
+  });
+
+  it('flies straight without a lob', () => {
+    const middle = eggPosition(from, to, 0.5, 0);
+    expect(middle.x).toBeCloseTo(300);
+    expect(middle.y).toBeCloseTo(350);
   });
 
   it('stays at the ends for progress outside 0..1', () => {
@@ -46,6 +56,29 @@ describe('egg flight', () => {
   it('points the tail at the target', () => {
     expect(tailToward(500, 100)).toBe('left');
     expect(tailToward(500, 900)).toBe('right');
+  });
+
+  it('finds the tail on the side it points to, also when the chicken tips', () => {
+    const box = { left: 100, top: 100, right: 200, bottom: 200 };
+    const at = (facing: 'left' | 'right', tilt?: number) => {
+      const p = tailPoint(box, { x: 10, y: 50 }, facing, tilt);
+      return [Math.round(p.x), Math.round(p.y)];
+    };
+    expect(at('left')).toEqual([110, 150]);
+    expect(at('right')).toEqual([190, 150]);
+    // Tipped all the way, the tail hangs straight down.
+    expect(at('left', 90)).toEqual([150, 190]);
+    expect(at('right', 90)).toEqual([150, 190]);
+  });
+
+  it('tips the tail down until it points at the target, but never too far', () => {
+    const tail = { x: 10, y: 50 };
+    const me = { x: 500, y: 100 };
+    expect(tiltToward(me, { x: 300, y: 300 }, 'left', tail)).toBeCloseTo(45);
+    expect(tiltToward(me, { x: 700, y: 300 }, 'right', tail)).toBeCloseTo(45);
+    expect(tiltToward(me, { x: 500, y: 900 }, 'left', tail)).toBe(MAX_TILT);
+    expect(tiltToward(me, { x: 600, y: 900 }, 'left', tail)).toBe(MAX_TILT);
+    expect(tiltToward(me, { x: 300, y: -900 }, 'left', tail)).toBe(MIN_TILT);
   });
 
   it('shrinks a box on every side and tells what is inside', () => {
