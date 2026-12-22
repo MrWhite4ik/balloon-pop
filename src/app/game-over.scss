@@ -1,0 +1,63 @@
+// The card at the end of a game: lost, beaten by the boss, or won.
+.game-over {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(15 23 42 / 60%);
+}
+
+.card {
+  min-width: 280px;
+  padding: 32px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card h2 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.card button {
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.card .second {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.prize {
+  width: 84px;
+  margin: 0 auto;
+  filter: brightness(0.8) sepia(1) saturate(5) hue-rotate(-8deg) drop-shadow(0 0 14px #ffd23f);
+}
+
+/* You are clicking fast when a game ends: do not press a button before you have seen it. */
+.card button {
+  animation: wait 700ms;
+}
+
+@keyframes wait {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+.card button:focus-visible {
+  outline: 3px solid #f29b2e;
+  outline-offset: 2px;
+}

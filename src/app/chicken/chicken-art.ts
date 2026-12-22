@@ -146,6 +146,20 @@ export const SHOOTER_ART = {
   shoulderMove: { stand: { x: 0, y: 0 }, crouch: { x: 3.5, y: 5.5 }, fire: { x: 4, y: 2.5 } },
 };
 
+/**
+ * The boss, cut from a Gemini picture with tools/chicken-art.mjs (--frame 312,0,745 --size 700). The cannon,
+ * its glow and the rocket flames are drawn. All numbers are % of his square box, for the picture as it is (tail on the left).
+ */
+export const BOSS_ART = {
+  body: `${DIR}/boss/steelbutt.webp`,
+  cannon: `${DIR}/boss/cannon.svg`,
+  cannonHot: `${DIR}/boss/cannon-hot.svg`,
+  flame: `${DIR}/boss/flame.svg`,
+  bolt: `${DIR}/boss/bolt.svg`,
+  /** Where the eggs leave the cannon. */
+  muzzle: { x: 1.5, y: 64.5 },
+};
+
 export const EGG_ART = {
   egg: `${DIR}/eggs/egg.webp`,
   splat: `${DIR}/eggs/splat.webp`,

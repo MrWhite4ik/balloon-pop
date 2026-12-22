@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AnimationBuilder } from '@angular/animations';
-import { AppComponent, CROUCH_MS, FIRE_MS } from './app.component';
+import { AppComponent, CROUCH_MS, Egg, EggOwner, FIRE_MS, WARNING_MS, WIN_MS } from './app.component';
 import { IN_SIGHT } from './chicken/chicken';
 import { FRAME_SCHEDULER } from './game-loop';
 import { DEFAULT_GAME_RULES, GAME_RULES, GameRules } from './game-rules';
-import { Box, flightDurationMs } from './eggs/egg-flight';
+import { Box, Point, flightDurationMs } from './eggs/egg-flight';
 import { jumpHeight } from './jump';
 
 // Every chicken shoots in these tests, 3 s after it appears, so their timing is predictable.
@@ -13,6 +13,7 @@ const { maxHp: MAX_HP, eggDamage: EGG_DAMAGE, enemyFireDelayMs: ENEMY_FIRE_DELAY
 
 const around = (x: number, y: number, r = 30): Box => ({ left: x - r, top: y - r, right: x + r, bottom: y + r });
 const nowhere: Box = { left: -9999, top: -9999, right: -9998, bottom: -9998 };
+const everywhere: Box = { left: -1e6, top: -1e6, right: 1e6, bottom: 1e6 };
 
 describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
@@ -234,6 +235,187 @@ describe('AppComponent', () => {
       expect(app.hp).toBe(MAX_HP);
       expect(app.splats.length).toBe(1);
     });
+  });
+
+  describe('the boss', () => {
+    const { boss: BOSS } = RULES;
+    const text = () => {
+      fixture.detectChanges();
+      return fixture.nativeElement.textContent as string;
+    };
+    const press = (label: string) => {
+      const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+      (buttons.find((button) => button.textContent?.includes(label)) as HTMLButtonElement).click();
+    };
+    const popLast = () => {
+      app.score = BOSS.atScore - 1;
+      app.chickenPopHandler(app.chickens[0].id);
+    };
+    const bossArrives = () => {
+      popLast();
+      tick(WARNING_MS);
+    };
+    /** Plays until an egg of his has hit you (every egg does, in this test). */
+    const getHit = () => {
+      (app.shooter.hitBox as jasmine.Spy).and.returnValue(everywhere);
+      const { hp } = app;
+      for (let i = 0; i < 1000 && app.hp === hp; i++) step(16);
+    };
+
+    /** An egg that is at this spot right now. */
+    const eggAt = (owner: EggOwner, at: Point): Egg => ({ id: Math.random(), owner, from: at, to: at, start: t, duration: 5000, facing: 'left', ...at, spin: 0 });
+
+    it('comes after enough hits, after a warning; the others leave and your health is full again', fakeAsync(() => {
+      app.hp = 30;
+      popLast();
+      expect(app.hp).toBe(MAX_HP);
+      expect(text()).toContain('Captain Steelbutt is coming');
+      expect(app.boss).toBeUndefined();
+      // Nobody new comes, and a chicken that leaves now does not count as missed.
+      expect(app.chickens.length).toBe(2);
+      app.chickenMissHandler(app.chickens[0].id);
+      expect(app.chickens.length).toBe(1);
+      expect(app.missed).toBe(0);
+      tick(WARNING_MS);
+      expect(text()).not.toContain('is coming');
+      expect(app.boss?.hp).toBe(BOSS.maxHp);
+      expect(fixture.nativeElement.querySelector('app-boss')).not.toBeNull();
+    }));
+
+    it('chickens that were about to shoot leave you alone when he comes', fakeAsync(() => {
+      step(ENEMY_FIRE_DELAY_MS.min - 200);
+      const view = app.chickenViews.last;
+      expect(view.pose()).toBe('aim');
+      popLast();
+      expect(view.pose()).toBe('fly');
+      step(1500);
+      expect(app.eggs.length).toBe(0);
+      tick(WARNING_MS);
+    }));
+
+    it('eggs that were already in the air do not hurt you once he is announced', fakeAsync(() => {
+      popLast();
+      (app.shooter.hitBox as jasmine.Spy).and.returnValue(everywhere);
+      app.eggs = [eggAt('enemy', { x: 300, y: 300 })];
+      step(16);
+      expect(app.hp).toBe(MAX_HP);
+      expect(app.eggs.length).toBe(0);
+      tick(WARNING_MS);
+    }));
+
+    it('his eggs cannot hurt you any more from the moment he is beaten', fakeAsync(() => {
+      bossArrives();
+      while (app.boss!.hp > 1) app.boss!.hit();
+      app.hp = BOSS.eggDamage;
+      (app.shooter.hitBox as jasmine.Spy).and.returnValue(everywhere);
+      // In the same frame your egg beats him and one of his reaches you.
+      app.eggs = [eggAt('player', app.boss!.center()), eggAt('boss', { x: 300, y: 300 })];
+      step(16);
+      expect(app.boss!.action).toBe('beaten');
+      expect(app.gameOver).toBeFalse();
+      expect(app.eggs.length).toBe(0);
+      tick(WIN_MS);
+      expect(app.won).toBeTrue();
+    }));
+
+    it('stays inside the window when you change its size', fakeAsync(() => {
+      bossArrives();
+      const fit = spyOn(app.boss!, 'fit');
+      window.dispatchEvent(new Event('resize'));
+      expect(fit).toHaveBeenCalledOnceWith({ left: 0, top: 64, right: window.innerWidth, bottom: window.innerHeight });
+    }));
+
+    it('your egg follows him when you click him, and hurts him', fakeAsync(() => {
+      bossArrives();
+      app.fireAtBoss();
+      tick(CROUCH_MS);
+      step(16);
+      step(100);
+      expect(app.eggs[0].to).toEqual(app.boss!.center());
+      step(900);
+      expect(app.boss!.hp).toBe(BOSS.maxHp - 1);
+      expect(app.eggs.length).toBe(0);
+      tick(FIRE_MS);
+    }));
+
+    it('his eggs take less than a chicken\'s, and right after a hit you are safe for a moment', fakeAsync(() => {
+      bossArrives();
+      getHit();
+      expect(app.hp).toBe(MAX_HP - BOSS.eggDamage);
+      for (let i = 0; i < 15; i++) step(16);
+      expect(app.hp).toBe(MAX_HP - BOSS.eggDamage);
+      tick(1000);
+      getHit();
+      expect(app.hp).toBe(MAX_HP - 2 * BOSS.eggDamage);
+      tick(1000);
+    }));
+
+    it('blows up when you beat him, and then you have won', fakeAsync(() => {
+      bossArrives();
+      getHit();
+      tick(1000);
+      while (app.boss!.hp > 1) app.boss!.hit();
+      app.fireAtBoss();
+      tick(CROUCH_MS);
+      for (let i = 0; i < 60; i++) step(16);
+      expect(app.boss!.action).toBe('beaten');
+      expect(app.eggs.length).toBe(0);
+      expect(app.won).toBeFalse();
+      tick(WIN_MS);
+      expect(app.won).toBeTrue();
+      expect(text()).toContain('You beat Captain Steelbutt');
+      press('Play again');
+      expect(app.boss).toBeUndefined();
+      expect(app.won).toBeFalse();
+      expect(app.score).toBe(0);
+      expect(app.chickens.length).toBe(3);
+    }));
+
+    it('when he beats you, you can fight him again and keep your score', fakeAsync(() => {
+      bossArrives();
+      app.hp = BOSS.eggDamage;
+      getHit();
+      expect(app.gameOver).toBeTrue();
+      expect(text()).toContain('Captain Steelbutt beat you');
+      press('Fight him again');
+      expect(app.gameOver).toBeFalse();
+      expect(app.hp).toBe(MAX_HP);
+      expect(app.score).toBe(BOSS.atScore);
+      tick(WARNING_MS);
+      expect(app.boss?.hp).toBe(BOSS.maxHp);
+    }));
+
+    it('or start over from the beginning', fakeAsync(() => {
+      bossArrives();
+      app.hp = BOSS.eggDamage;
+      getHit();
+      text();
+      press('Start over');
+      expect(app.score).toBe(0);
+      expect(app.boss).toBeUndefined();
+      expect(app.chickens.length).toBe(3);
+      tick(1000);
+    }));
+
+    it('loses a quarter of his health with the other test button, until he is beaten', fakeAsync(() => {
+      bossArrives();
+      text();
+      for (const left of [0.75, 0.5, 0.25]) {
+        press('Test: boss −25%');
+        expect(app.boss!.hp).toBeLessThanOrEqual(BOSS.maxHp * left);
+        expect(app.boss!.hp).toBeGreaterThan(BOSS.maxHp * left - 2);
+      }
+      press('Test: boss −25%');
+      expect(app.boss!.action).toBe('beaten');
+      tick(WIN_MS);
+      expect(app.won).toBeTrue();
+    }));
+
+    it('comes at once with the test button', fakeAsync(() => {
+      press('Test: boss');
+      tick(WARNING_MS);
+      expect(app.boss).toBeDefined();
+    }));
   });
 
   it('play again starts a fresh game', fakeAsync(() => {

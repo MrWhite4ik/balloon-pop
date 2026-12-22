@@ -7,13 +7,16 @@ import {
   ViewChild,
   ViewChildren,
   inject,
+  isDevMode,
 } from '@angular/core';
+import { BossFight, BossShot } from './boss/boss-fight';
+import { BossComponent } from './components/boss/boss.component';
 import { ChickenComponent } from './components/chicken/chicken.component';
 import { MapComponent } from './components/map/map.component';
 import { ShooterComponent, ShooterPose } from './components/shooter/shooter.component';
 import { IChicken, IN_SIGHT, createChicken } from './chicken/chicken';
 import { EGG_ART } from './chicken/chicken-art';
-import { Facing, Point, eggPosition, eggSpin, flightDurationMs, isInside, tailToward } from './eggs/egg-flight';
+import { Box, Facing, Point, eggPosition, eggSpin, flightDurationMs, isInside, tailToward } from './eggs/egg-flight';
 import { FRAME_SCHEDULER } from './game-loop';
 import { GAME_RULES } from './game-rules';
 import { jumpHeight } from './jump';
@@ -23,6 +26,11 @@ export const CROUCH_MS = 120;
 export const FIRE_MS = 220;
 const SPLAT_MS = 700;
 const HURT_MS = 350;
+/** How long the warning shows before the boss comes, and how long he blows up before you have won. */
+export const WARNING_MS = 2200;
+export const WIN_MS = 2600;
+/** The bar at the top covers this much of the screen, in px. */
+const TOOLBAR = 64;
 /** How close to the screen edge the player's chicken may walk. */
 const EDGE = 80;
 
@@ -41,7 +49,9 @@ const MOVE_KEYS: Record<string, Move> = {
   w: 'up',
 };
 
-export type EggOwner = 'player' | 'enemy';
+export type EggOwner = 'player' | 'enemy' | 'boss';
+/** What an egg follows when you clicked on the boss instead of on a chicken. */
+const BOSS_ID = 'boss';
 
 export interface Egg {
   id: number;
@@ -50,7 +60,7 @@ export interface Egg {
   to: Point;
   start: number;
   duration: number;
-  /** A chicken the egg follows: set when you click right on a chicken. */
+  /** The chicken, or the boss, that the egg follows: set when you click right on it. */
   targetId?: string;
   facing: Facing;
   x: number;
@@ -67,9 +77,9 @@ export interface Splat {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChickenComponent, MapComponent, ShooterComponent],
+  imports: [BossComponent, ChickenComponent, MapComponent, ShooterComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  styleUrls: ['./app.component.scss', './game-over.scss'],
 })
 export class AppComponent implements AfterViewInit, OnDestroy {
   @ViewChildren(ChickenComponent) chickenViews!: QueryList<ChickenComponent>;
@@ -84,6 +94,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   missed = 0;
   hp = this.maxHp;
   gameOver = false;
+  /** The warning that the boss is coming is on the screen. */
+  warning = false;
+  boss?: BossFight;
+  won = false;
+  /** Shows buttons that bring the boss at once and weaken him. Not in the published game. */
+  readonly testing = isDevMode();
 
   pose: ShooterPose = 'stand';
   facing: Facing = 'left';
@@ -127,12 +143,36 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   chickenPopHandler(chickenId: string) {
     this.score++;
+    if (this.score >= this.rules.boss.atScore && !this.bossTime) this.meetBoss();
     this.replace(chickenId);
   }
 
   chickenMissHandler(chickenId: string) {
-    this.missed++;
+    if (!this.bossTime) this.missed++;
     this.replace(chickenId);
+  }
+
+  /** The boss is on his way or here: no more ordinary chickens. */
+  get bossTime(): boolean {
+    return this.warning || !!this.boss;
+  }
+
+  /** The chickens leave, your health fills up, and after a warning the boss comes. */
+  meetBoss() {
+    this.warning = true;
+    this.hp = this.maxHp;
+    this.enemyFireAt.clear();
+    this.chickenViews?.forEach((view) => view.relax());
+    this.later(() => {
+      this.warning = false;
+      this.boss = new BossFight(this.rules.boss, this.field());
+    }, WARNING_MS);
+  }
+
+  /** For the test button: a quarter of his health at once, so you can see every part of the fight. */
+  hurtBoss() {
+    const { hp } = this.boss!;
+    while (this.bossAlive && this.boss!.hp > hp - this.rules.boss.maxHp / 4) this.hitBoss();
   }
 
   /** A click on the field: shoot at that spot. */
@@ -145,6 +185,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.fireAt(chicken.center(), chicken.chicken().id);
   }
 
+  fireAtBoss() {
+    if (this.boss) this.fireAt(this.boss.center(), BOSS_ID);
+  }
+
   fireAt(target: Point, targetId?: string) {
     if (this.gameOver || this.firing) return;
     this.firing = true;
@@ -153,7 +197,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.later(() => {
       if (this.gameOver) return;
       this.pose = 'fire';
-      this.launch('player', this.shooter.tailPoint(this.facing), target, targetId);
+      const from = this.shooter.tailPoint(this.facing);
+      this.launch('player', { from, to: target, duration: flightDurationMs(from, target) }, targetId);
       this.later(() => {
         this.pose = 'stand';
         this.firing = false;
@@ -162,12 +207,26 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   restart() {
-    this.timers.forEach(clearTimeout);
-    this.timers = [];
+    this.clear();
     this.score = 0;
     this.missed = 0;
+    this.chickens = this.newChickens();
+  }
+
+  /** Back to the start of the boss fight, with the score you had. */
+  fightAgain() {
+    this.clear();
+    this.meetBoss();
+  }
+
+  private clear() {
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
     this.hp = this.maxHp;
     this.gameOver = false;
+    this.won = false;
+    this.warning = false;
+    this.boss = undefined;
     this.eggs = [];
     this.splats = [];
     this.pose = 'stand';
@@ -178,7 +237,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.jumpAsked = false;
     this.lift = 0;
     this.shooterX = window.innerWidth / 2;
-    this.chickens = this.newChickens();
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -203,6 +261,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.held.clear();
   }
 
+  @HostListener('window:resize')
+  onResize() {
+    this.boss?.fit(this.field());
+  }
+
   /** One frame of the game: move, let chickens fire, fly the eggs and check hits. */
   tick(now: number) {
     const seconds = this.lastTick === undefined ? 0 : (now - this.lastTick) / 1000;
@@ -212,13 +275,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
     this.move(seconds);
     this.enemiesFire(now);
+    this.boss?.step(now, this.shooter.center()).forEach((shot) => this.launch('boss', shot));
 
     const flying: Egg[] = [];
     for (const egg of this.eggs) {
-      if (egg.targetId) {
-        const target = this.chickenViews.find((view) => view.chicken().id === egg.targetId && !view.popped());
-        if (target) egg.to = target.center();
-      }
+      if (this.truce && egg.owner !== 'player') continue;
+      const followed = egg.targetId && this.targetOf(egg.targetId);
+      if (followed) egg.to = followed.center();
       const elapsed = now - egg.start;
       const t = elapsed / egg.duration;
       // You lob your eggs. The chickens point their tail at you, so theirs come straight.
@@ -233,8 +296,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           hit.pop();
           continue;
         }
+        if (this.bossAlive && isInside(at, this.boss!.hitBox())) {
+          this.hitBoss();
+          continue;
+        }
       } else if (isInside(at, this.shooter.hitBox())) {
-        this.takeHit();
+        this.takeHit(egg.owner);
         if (this.gameOver) return;
         continue;
       }
@@ -246,6 +313,35 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       flying.push(egg);
     }
     this.eggs = flying;
+  }
+
+  /** Where the game is played, in viewport px. */
+  private field(): Box {
+    return { left: 0, top: TOOLBAR, right: window.innerWidth, bottom: window.innerHeight };
+  }
+
+  /** Nothing hurts you while the boss is announced, nor once he is beaten. */
+  private get truce(): boolean {
+    return this.warning || this.boss?.action === 'beaten';
+  }
+
+  private get bossAlive(): boolean {
+    return !!this.boss && this.boss.action !== 'beaten';
+  }
+
+  private targetOf(id: string): { center(): Point } | undefined {
+    if (id === BOSS_ID) return this.bossAlive ? this.boss : undefined;
+    return this.chickenViews.find((view) => view.chicken().id === id && !view.popped());
+  }
+
+  private hitBoss() {
+    this.boss!.hit();
+    if (this.bossAlive) return;
+    // Let him blow up first.
+    this.later(() => {
+      this.won = true;
+      this.gameOver = true;
+    }, WIN_MS);
   }
 
   /** Chickens that shoot turn their back and aim first, then fire, then fly on. */
@@ -267,12 +363,16 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       view.fire();
       // It may be a slow frame late: show the whole kick from now.
       this.enemyFireAt.set(id, now);
-      this.launch('enemy', view.tailPoint(), target);
+      const from = view.tailPoint();
+      this.launch('enemy', { from, to: target, duration: flightDurationMs(from, target) * this.rules.enemyEggSlowdown });
     });
   }
 
-  private takeHit() {
-    this.hp = Math.max(0, this.hp - this.rules.eggDamage);
+  private takeHit(owner: EggOwner) {
+    // His eggs come so fast that you need a moment to get out of the way.
+    if (owner === 'boss' && this.hurt) return;
+    const damage = owner === 'boss' ? this.rules.boss.eggDamage : this.rules.eggDamage;
+    this.hp = Math.max(0, this.hp - damage);
     this.hurt = true;
     this.later(() => (this.hurt = false), HURT_MS);
     if (this.hp === 0) {
@@ -283,9 +383,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private launch(owner: EggOwner, from: Point, to: Point, targetId?: string) {
+  private launch(owner: EggOwner, { from, to, duration }: BossShot, targetId?: string) {
     const start = this.lastTick ?? performance.now();
-    const slowdown = owner === 'enemy' ? this.rules.enemyEggSlowdown : 1;
     this.eggs = [
       ...this.eggs,
       {
@@ -294,7 +393,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         from,
         to,
         start,
-        duration: flightDurationMs(from, to) * slowdown,
+        duration,
         targetId,
         facing: to.x < from.x ? 'left' : 'right',
         x: from.x,
@@ -335,7 +434,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private replace(chickenId: string) {
     this.enemyFireAt.delete(chickenId);
     if (this.gameOver) return;
-    this.chickens = this.chickens.filter((chicken) => chicken.id !== chickenId).concat(this.newChicken());
+    const others = this.chickens.filter((chicken) => chicken.id !== chickenId);
+    this.chickens = this.bossTime ? others : [...others, this.newChicken()];
   }
 
   private newChickens(): IChicken[] {

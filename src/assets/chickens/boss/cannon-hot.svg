@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130" width="300" height="130">
+  <!-- Lies over cannon.svg when he shot too much -->
+  <defs>
+    <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff3b0"/><stop offset=".18" stop-color="#ffc13b"/><stop offset=".55" stop-color="#ff5a14" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 8 h20 v9 h54 v-7 h16 v7 h52 v-9 h18 v9 h22 v96 h-22 v9 h-18 v-9 h-52 v7 h-16 v-7 h-54 v9 h-20 q-10 0 -10 -10 v-94 q0 -10 10 -10 Z" fill="url(#hot)"/>
+</svg>

@@ -1,5 +1,12 @@
 <header class="toolbar h-16 bg-slate-900 flex items-center gap-6 text-white px-4 py-2">
   <span class="flex-1 font-bold">Rear Eggmiral</span>
+  @if (testing && !gameOver) {
+    @if (!bossTime) {
+      <button type="button" class="test" (click)="meetBoss()">Test: boss</button>
+    } @else if (boss && boss.hp) {
+      <button type="button" class="test" (click)="hurtBoss()">Test: boss −25%</button>
+    }
+  }
   <div class="flex items-center gap-2">
     <span class="text-sm font-semibold">HP</span>
     <div class="hp-bar" role="progressbar" aria-label="Health" [attr.aria-valuenow]="hp" aria-valuemin="0" [attr.aria-valuemax]="maxHp">
@@ -15,7 +22,9 @@
 
 <main class="field" (click)="onFieldClick($event)">
   <app-map></app-map>
-  <p class="help">Click to shoot an egg. Move with ← → or A / D, jump with ↑ or W.</p>
+  @if (!bossTime) {
+    <p class="help">Click to shoot an egg. Move with ← → or A / D, jump with ↑ or W.</p>
+  }
 
   @for (chicken of chickens; track chicken.id) {
     <app-chicken #chickenView [chicken]="chicken"
@@ -24,24 +33,43 @@
       (chickenPopped)="chickenPopHandler($event)"></app-chicken>
   }
 
+  @if (boss) {
+    <app-boss [fight]="boss" (bossAimed)="fireAtBoss()"></app-boss>
+  }
+
   <app-shooter [pose]="pose" [facing]="facing" [walking]="walking" [lift]="lift"
     [class.hurt]="hurt" [style.left.px]="shooterX"></app-shooter>
 
   @for (egg of eggs; track egg.id) {
-    <img class="egg" [class.enemy]="egg.owner === 'enemy'" [src]="eggArt.egg" alt=""
+    <img class="egg" [class.enemy]="egg.owner === 'enemy'" [class.steel]="egg.owner === 'boss'" [src]="eggArt.egg" alt=""
       [style.left.px]="egg.x" [style.top.px]="egg.y" [style.rotate.deg]="egg.spin" />
   }
   @for (splat of splats; track splat.id) {
     <img class="splat" [src]="eggArt.splat" alt="" [style.left.px]="splat.x" [style.top.px]="splat.y" />
+  }
+  @if (warning) {
+    <p class="warning" role="alert"><strong>Captain Steelbutt is coming!</strong> Your health is full again.</p>
   }
 </main>
 
 @if (gameOver) {
   <div class="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
     <div class="card">
-      <h2 id="game-over-title">Game over</h2>
-      <p>You scored <strong>{{ score }}</strong>.</p>
-      <button type="button" (click)="restart()" autofocus>Play again</button>
+      @if (won) {
+        <img class="prize" [src]="eggArt.egg" alt="A golden egg" />
+        <h2 id="game-over-title">You beat Captain Steelbutt!</h2>
+        <p>The golden egg is yours. You scored <strong>{{ score }}</strong>.</p>
+        <button type="button" (click)="restart()" autofocus>Play again</button>
+      } @else if (boss) {
+        <h2 id="game-over-title">Captain Steelbutt beat you</h2>
+        <p>He had {{ boss.hp }} of his {{ boss.maxHp }} health left.</p>
+        <button type="button" (click)="fightAgain()" autofocus>Fight him again</button>
+        <button type="button" class="second" (click)="restart()">Start over</button>
+      } @else {
+        <h2 id="game-over-title">Game over</h2>
+        <p>You scored <strong>{{ score }}</strong>.</p>
+        <button type="button" (click)="restart()" autofocus>Play again</button>
+      }
     </div>
   </div>
 }

@@ -1,0 +1,139 @@
+.boss {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: calc(var(--x) - 50%) calc(var(--y) - 50%);
+}
+
+.boss:focus-visible {
+  outline: 3px solid #f29b2e;
+  border-radius: 24px;
+}
+
+/* Turns around (--turn is 1 or -1) and points the cannon (--tilt). */
+.body {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--turn)) rotate(calc(-1 * var(--tilt)));
+  transition: transform 160ms ease-out;
+}
+
+img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.steel {
+  inset: 0;
+  width: 100%;
+}
+
+.cannon {
+  left: 1%;
+  top: 53.5%;
+  width: 32%;
+  rotate: -14.5deg;
+}
+
+.cannon.hot {
+  filter: drop-shadow(0 0 14px #ff6a00);
+  animation: glow 300ms ease-in-out infinite alternate;
+}
+
+.flame {
+  left: 39.5%;
+  top: 95%;
+  width: 7%;
+  transform-origin: 50% 0;
+  animation: flicker 90ms linear infinite alternate;
+}
+
+.flame.far {
+  left: 57.5%;
+  top: 90%;
+  animation-delay: -50ms;
+}
+
+.eye {
+  position: absolute;
+  left: 71.7%;
+  top: 18%;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff2a1ae0 0 20%, #ff2a1a77 45%, transparent 70%);
+}
+
+.furious .eye {
+  scale: 2;
+  animation: glow 120ms linear infinite alternate;
+}
+
+.aim .body {
+  animation: rattle 110ms linear infinite alternate;
+}
+
+.burst .body,
+.spray .body {
+  animation: rattle 50ms linear infinite alternate;
+}
+
+.puff,
+.smoke {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, #e2e8f0cc 50%, transparent 70%);
+  animation: puff 260ms ease-out forwards;
+}
+
+.smoke {
+  left: 3%;
+  top: 60%;
+  background: radial-gradient(circle, #64748b 0 25%, #64748b88 50%, transparent 70%);
+  animation: puff 700ms ease-out infinite;
+}
+
+@keyframes puff {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: translateX(-40%) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes rattle {
+  from {
+    translate: -2px 1px;
+  }
+  to {
+    translate: 2px -1px;
+  }
+}
+
+@keyframes flicker {
+  from {
+    scale: 1 0.8;
+  }
+  to {
+    scale: 1.1 1.25;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.6;
+  }
+}

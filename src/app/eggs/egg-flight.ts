@@ -45,6 +45,16 @@ export function eggPosition(from: Point, to: Point, t: number, lob = 1): Point {
   return { x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p - lift };
 }
 
+/** Where something that flies straight from from through through leaves the field. */
+export function flyOut(from: Point, through: Point, field: Box): Point {
+  const dx = through.x - from.x;
+  const dy = through.y - from.y;
+  const toSide = dx === 0 ? Infinity : ((dx > 0 ? field.right : field.left) - from.x) / dx;
+  const toEnd = dy === 0 ? Infinity : ((dy > 0 ? field.bottom : field.top) - from.y) / dy;
+  const steps = Math.min(toSide, toEnd);
+  return Number.isFinite(steps) ? { x: from.x + dx * steps, y: from.y + dy * steps } : from;
+}
+
 /** Rotation in degrees after flying for elapsedMs, spinning in the direction it travels. */
 export function eggSpin(elapsedMs: number, facing: Facing): number {
   const turns = (elapsedMs / 1000) * SPINS_PER_SECOND;
