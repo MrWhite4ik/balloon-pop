@@ -1,0 +1,44 @@
+<div class="status">
+  <span class="name">Captain Steelbutt</span>
+  <div class="health" role="progressbar" aria-label="Health of Captain Steelbutt" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent">
+    <div class="left" [style.width.%]="percent"></div>
+  </div>
+  @if (fight().hot) {
+    <span class="hint">Overheated: double damage!</span>
+  }
+</div>
+
+<button type="button" class="boss" [class]="fight().action" [class.furious]="fight().furious" (click)="aim($event)"
+  aria-label="Shoot an egg at Captain Steelbutt" [disabled]="fight().action === 'beaten'"
+  [style.--x.px]="fight().x" [style.--y.px]="fight().y" [style.width.px]="fight().size" [style.height.px]="fight().size">
+  @if (fight().action !== 'beaten') {
+    <span class="body" [style.--turn]="fight().facing === 'left' ? 1 : -1" [style.--tilt.deg]="fight().tilt">
+      @if (!fight().landed) {
+        <img class="flame" [src]="art.flame" alt="" draggable="false" />
+        <img class="flame far" [src]="art.flame" alt="" draggable="false" />
+      }
+      <img class="cannon" [src]="art.cannon" alt="" draggable="false" />
+      @if (fight().hot) {
+        <img class="cannon hot" [src]="art.cannonHot" alt="" draggable="false" />
+        <span class="smoke"></span>
+      }
+      <!-- A new puff for every egg, so its animation starts again. -->
+      @for (egg of [fight().fired]; track egg) {
+        @if (egg) {
+          <span class="puff" [style.left.%]="art.muzzle.x" [style.top.%]="art.muzzle.y"></span>
+        }
+      }
+      <img class="steel" [src]="art.body" alt="" draggable="false" />
+      <span class="eye"></span>
+    </span>
+  } @else {
+    <span class="flash"></span>
+    @for (piece of feathers; track $index) {
+      <span class="piece feather" [style]="piece"></span>
+    }
+    @for (piece of bolts; track $index) {
+      <img class="piece bolt" [style]="piece" [src]="art.bolt" alt="" />
+    }
+    <img class="golden-egg" [src]="egg" alt="" [style.--fall.px]="fall" />
+  }
+</button>

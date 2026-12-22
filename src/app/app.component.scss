@@ -60,6 +60,12 @@
   filter: brightness(0.55) sepia(1) saturate(2) hue-rotate(-16deg) drop-shadow(0 1px 2px rgb(15 23 42 / 55%));
 }
 
+/* The boss shoots steel eggs. */
+.egg.steel {
+  width: 30px;
+  filter: grayscale(1) brightness(0.55) contrast(1.6) sepia(0.25) hue-rotate(170deg) drop-shadow(0 1px 2px rgb(15 23 42 / 55%));
+}
+
 .splat {
   width: 64px;
   animation: fade 700ms ease-in forwards;
@@ -74,42 +80,37 @@
   }
 }
 
-.game-over {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(15 23 42 / 60%);
-}
-
-.card {
-  min-width: 280px;
-  padding: 32px;
-  border-radius: 16px;
-  background: #fff;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card h2 {
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.card button {
-  min-height: 44px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: #0f172a;
+/* Striped like a danger sign, across the whole field. */
+.warning {
+  position: absolute;
+  inset: 32% 0 auto;
+  z-index: 3;
+  padding: 26px 16px;
+  background:
+    repeating-linear-gradient(-45deg, #f7c331 0 18px, #1e1b16 18px 36px) top / 100% 12px no-repeat,
+    repeating-linear-gradient(-45deg, #f7c331 0 18px, #1e1b16 18px 36px) bottom / 100% 12px no-repeat,
+    #7f1d1de6;
   color: #fff;
-  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  animation: alarm 350ms ease-in-out infinite alternate;
 }
 
-.card button:focus-visible {
-  outline: 3px solid #f29b2e;
-  outline-offset: 2px;
+.warning strong {
+  display: block;
+  font-size: clamp(22px, 4vw, 40px);
+}
+
+@keyframes alarm {
+  from {
+    background-color: #b91c1ce6;
+  }
+}
+
+/* Only while developing. */
+.test {
+  padding: 4px 12px;
+  border: 1px dashed #94a3b8;
+  border-radius: 999px;
+  font-size: 12px;
 }

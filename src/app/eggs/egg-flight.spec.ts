@@ -7,6 +7,7 @@ import {
   eggPosition,
   eggSpin,
   flightDurationMs,
+  flyOut,
   isInside,
   shrink,
   tailPoint,
@@ -79,6 +80,15 @@ describe('egg flight', () => {
     expect(tiltToward(me, { x: 500, y: 900 }, 'left', tail)).toBe(MAX_TILT);
     expect(tiltToward(me, { x: 600, y: 900 }, 'left', tail)).toBe(MAX_TILT);
     expect(tiltToward(me, { x: 300, y: -900 }, 'left', tail)).toBe(MIN_TILT);
+  });
+
+  it('finds where an egg leaves the field when nothing stops it', () => {
+    const field = { left: 0, top: 0, right: 1000, bottom: 500 };
+    const start = { x: 500, y: 100 };
+    expect(flyOut(start, { x: 600, y: 300 }, field)).toEqual({ x: 700, y: 500 });
+    expect(flyOut(start, { x: 300, y: 100 }, field)).toEqual({ x: 0, y: 100 });
+    expect(flyOut(start, { x: 550, y: 50 }, field)).toEqual({ x: 600, y: 0 });
+    expect(flyOut(start, start, field)).toEqual(start);
   });
 
   it('shrinks a box on every side and tells what is inside', () => {
