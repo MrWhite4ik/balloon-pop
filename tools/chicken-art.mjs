@@ -9,6 +9,11 @@
 //                         so all skins and poses line up (default: trim tightly to the subject)
 //   --size N              output size in px: the frame's side, or the trimmed piece's longest side (default 320)
 //   --erase x,y,w,h       make a rectangle of the source transparent before cropping (repeatable)
+//   --holes               also clear background seen through the subject (helmet bars, a ring);
+//                         not for subjects that contain the background colour themselves
+//   --line x1,y1,x2,y2,width,colour
+//                         draw a line, e.g. over a string that is too thin to survive the scaling
+//   --flip                mirror the result, for pieces that face left (the chickens face right)
 //
 // Prints JSON with the trimmed box, so a piece can be placed on the chicken.
 import { spawn } from 'node:child_process';
@@ -22,11 +27,12 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const all = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
+const flag = (name) => args.includes(`--${name}`);
 const chrome = opt('chrome');
 const input = opt('in');
 const output = opt('out');
 if (!chrome || !input || !output) {
-  console.error('usage: node tools/chicken-art.mjs --chrome <bin> --in <picture> --out <file.webp> [--key magenta|green] [--frame x,y,size] [--size N] [--erase x,y,w,h]');
+  console.error('usage: node tools/chicken-art.mjs --chrome <bin> --in <picture> --out <file.webp> [--key magenta|green] [--frame x,y,size] [--size N] [--erase x,y,w,h] [--holes] [--line x1,y1,x2,y2,width,colour] [--flip]');
   process.exit(1);
 }
 const settings = {
@@ -34,6 +40,9 @@ const settings = {
   frame: opt('frame') ? opt('frame').split(',').map(Number) : null,
   size: Number(opt('size', 320)),
   erase: all('erase').map((r) => r.split(',').map(Number)),
+  holes: flag('holes'),
+  line: opt('line')?.split(','),
+  flip: flag('flip'),
 };
 
 const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }[extname(input).toLowerCase()];
@@ -74,6 +83,8 @@ const process_ = async (src, s) => {
   const seed = (j) => { if (!bg[j] && spill[j] > 90) { bg[j] = 1; queue[tail++] = j; } };
   for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
   for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+  // Holes are not connected to the border, so start from every (almost) pure background pixel.
+  if (s.holes) for (let j = 0; j < n; j++) if (spill[j] > 200) seed(j);
   while (head < tail) {
     const j = queue[head++], x = j % w;
     if (x > 0) seed(j - 1); if (x < w - 1) seed(j + 1); if (j >= w) seed(j - w); if (j < n - w) seed(j + w);
@@ -103,6 +114,11 @@ const process_ = async (src, s) => {
     p[i + 3] = Math.round(alpha * 255);
   }
   ctx.putImageData(d, 0, 0);
+  if (s.line) {
+    const [x1, y1, x2, y2, width, colour] = s.line;
+    ctx.lineWidth = width; ctx.strokeStyle = colour; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
 
   // Box around everything that stayed.
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -123,6 +139,7 @@ const process_ = async (src, s) => {
   const outCanvas = Object.assign(document.createElement('canvas'), { width: ow, height: oh });
   const oc = outCanvas.getContext('2d');
   oc.imageSmoothingQuality = 'high';
+  if (s.flip) { oc.translate(ow, 0); oc.scale(-1, 1); }
   oc.drawImage(c, sx, sy, sw, sh, 0, 0, ow, oh);
   return { source: [w, h], subject: [minX, minY, maxX, maxY], output: [ow, oh], webp: outCanvas.toDataURL('image/webp', 0.9) };
 };

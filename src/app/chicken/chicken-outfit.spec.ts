@@ -1,4 +1,4 @@
-import { CHICKEN_ART, outfitLayers } from './chicken-art';
+import { CHICKEN_ART, EGG_ART, SHOOTER_ART, outfitLayers } from './chicken-art';
 import {
   ChickenOutfit,
   EYES,
@@ -17,7 +17,7 @@ describe('randomOutfit', () => {
   });
 
   it('picks the last option of every layer when the dice roll just under 1', () => {
-    expect(randomOutfit(() => 0.9999)).toEqual({ skin: 'polish', hat: 'chef', eyes: 'monocle', item: 'balloon' });
+    expect(randomOutfit(() => 0.9999)).toEqual({ skin: 'polish', hat: 'ninja', eyes: 'monocle', item: 'balloon' });
   });
 
   it('never goes out of range, even if the dice roll exactly 1', () => {
@@ -26,6 +26,13 @@ describe('randomOutfit', () => {
     expect(HATS).toContain(outfit.hat);
     expect(EYES).toContain(outfit.eyes);
     expect(ITEMS).toContain(outfit.item);
+  });
+
+  it('never puts glasses under a helmet that covers the face', () => {
+    for (let i = 0; i < 2000; i++) {
+      const outfit = randomOutfit();
+      if (outfit.hat === 'viking' || outfit.hat === 'football') expect(outfit.eyes).toBe('normal');
+    }
   });
 
   it('can produce every option of every layer', () => {
@@ -88,6 +95,8 @@ describe('chicken art files', () => {
     ...Object.values(CHICKEN_ART.hats),
     ...Object.values(CHICKEN_ART.eyes),
     ...Object.values(CHICKEN_ART.items),
+    SHOOTER_ART.cap,
+    ...[SHOOTER_ART.stand, SHOOTER_ART.crouch, SHOOTER_ART.fire, EGG_ART.egg, EGG_ART.splat].map((src) => ({ src })),
   ];
 
   it('all exist', async () => {

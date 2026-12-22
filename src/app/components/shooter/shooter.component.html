@@ -1,4 +1,8 @@
 <span class="you">YOU</span>
 @for (p of poses; track p.name) {
-  <img [src]="p.src" alt="" draggable="false" [class.shown]="p.name === pose()" [class.flipped]="facing() === 'right'" />
+  <div class="pose" [class.shown]="p.name === pose()" [class.flipped]="facing() === 'right'">
+    <img [src]="p.src" alt="" draggable="false" />
+    <img class="cap" [src]="cap.src" alt="" draggable="false"
+      [style.left.%]="p.capLeft" [style.top.%]="p.capTop" [style.width.%]="cap.width" />
+  </div>
 }

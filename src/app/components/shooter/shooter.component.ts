@@ -16,11 +16,13 @@ export class ShooterComponent {
   /** Which way the tail points. The picture is drawn with the tail on the left. */
   facing = input<Facing>('left');
 
-  readonly poses: { name: ShooterPose; src: string }[] = [
-    { name: 'stand', src: SHOOTER_ART.stand },
-    { name: 'crouch', src: SHOOTER_ART.crouch },
-    { name: 'fire', src: SHOOTER_ART.fire },
-  ];
+  readonly cap = SHOOTER_ART.cap;
+  readonly poses = (['stand', 'crouch', 'fire'] as const).map((name) => ({
+    name,
+    src: SHOOTER_ART[name],
+    capLeft: SHOOTER_ART.cap.left + SHOOTER_ART.headMove[name].x,
+    capTop: SHOOTER_ART.cap.top + SHOOTER_ART.headMove[name].y,
+  }));
 
   private elRef = inject(ElementRef<HTMLElement>);
 
