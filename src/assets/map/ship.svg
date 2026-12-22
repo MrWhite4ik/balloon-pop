@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- The flagship is an egg carton with a hen's head and tail -->
+  <path d="M196 170 V22" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+  <path d="M204 46 C268 58 284 104 264 146 H204 Z" fill="#fff"/>
+  <path d="M250 74 C272 98 276 120 264 146 H244 C256 120 258 98 250 74 Z" fill="#e4eaee"/>
+  <path d="M230 84 c9 0 15 13 15 21 c0 9 -7 14 -15 14 s-15 -5 -15 -14 c0 -8 6 -21 15 -21 Z" fill="#ffbf2e"/>
+  <path d="M192 22 l-54 14 54 16 Z" fill="#33475f"/><circle cx="176" cy="36" r="5" fill="#fff"/>
+  <path d="M52 196 C22 178 16 140 26 116 C36 126 44 126 46 108 C60 116 66 116 70 102 C92 130 92 160 88 196 Z" fill="#b8743a"/>
+  <path d="M88 196 C92 160 92 130 70 102 C74 134 72 164 64 196 Z" fill="#96592a"/>
+  <g transform="translate(116 170)"><path d="M0 -34 C15 -34 23 -8 23 6 C23 22 13 30 0 30 S-23 22 -23 6 C-23 -8 -15 -34 0 -34 Z" fill="#fff6e6"/><circle cx="1" cy="-4" r="3" fill="#33302a"/><circle cx="13" cy="-4" r="3" fill="#33302a"/><path d="M3 4 q4 4 8 0" stroke="#33302a" stroke-width="2.500" stroke-linecap="round" fill="none"/></g><g transform="translate(160 170)"><path d="M0 -34 C15 -34 23 -8 23 6 C23 22 13 30 0 30 S-23 22 -23 6 C-23 -8 -15 -34 0 -34 Z" fill="#e2b98a"/><circle cx="1" cy="-4" r="3" fill="#33302a"/><circle cx="13" cy="-4" r="3" fill="#33302a"/><path d="M3 4 q4 4 8 0" stroke="#33302a" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M-14 -28 h28 l-3 -10 h-22 Z" fill="#fff"/><path d="M-16 -29 h32 v5 h-32 Z" fill="#6fb5d6"/></g><g transform="translate(214 164)"><path d="M0 -34 C15 -34 23 -8 23 6 C23 22 13 30 0 30 S-23 22 -23 6 C-23 -8 -15 -34 0 -34 Z" fill="#fff6e6"/><circle cx="1" cy="-4" r="3" fill="#33302a"/><circle cx="13" cy="-4" r="3" fill="#33302a"/><path d="M3 4 q4 4 8 0" stroke="#33302a" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M-20 -26 h40 v-8 h-40 Z" fill="#33475f"/><path d="M-26 -33 C-24 -50 24 -50 26 -33 Z" fill="#fff"/><circle cx="2" cy="-31" r="4" fill="#ffbf2e"/></g><g transform="translate(262 170)"><path d="M0 -34 C15 -34 23 -8 23 6 C23 22 13 30 0 30 S-23 22 -23 6 C-23 -8 -15 -34 0 -34 Z" fill="#e2b98a"/><circle cx="1" cy="-4" r="3" fill="#33302a"/><circle cx="13" cy="-4" r="3" fill="#33302a"/><path d="M3 4 q4 4 8 0" stroke="#33302a" stroke-width="2.500" stroke-linecap="round" fill="none"/></g><g transform="translate(304 170)"><path d="M0 -34 C15 -34 23 -8 23 6 C23 22 13 30 0 30 S-23 22 -23 6 C-23 -8 -15 -34 0 -34 Z" fill="#fff6e6"/><circle cx="1" cy="-4" r="3" fill="#33302a"/><circle cx="13" cy="-4" r="3" fill="#33302a"/><path d="M3 4 q4 4 8 0" stroke="#33302a" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M-14 -28 h28 l-3 -10 h-22 Z" fill="#fff"/><path d="M-16 -29 h32 v5 h-32 Z" fill="#6fb5d6"/></g>
+  <path d="M328 196 C324 160 326 128 344 116 C360 106 378 116 378 134 C378 150 370 156 368 196 Z" fill="#b8743a"/>
+  <path d="M376 128 l22 8 -22 8 Z" fill="#ffbf2e"/>
+  <circle cx="362" cy="130" r="4" fill="#33302a"/>
+  <path d="M340 116 c-6 -10 4 -18 9 -10 c2 -12 14 -12 14 0 c8 -6 14 4 7 12 Z" fill="#dd3b3b"/>
+  <path d="M368 146 c8 2 8 16 0 18 c-6 -4 -6 -14 0 -18 Z" fill="#dd3b3b"/>
+  <path d="M36 184 q18 14 36 0 q18 16 44 2 q22 16 46 2 q26 16 52 0 q24 16 48 0 q20 14 42 0 q22 14 40 0 q18 10 36 -4 L352 244 Q346 262 326 262 H92 Q72 262 64 244 Z" fill="#b9c0c0"/>
+  <path d="M50 220 H364 L352 244 Q346 262 326 262 H92 Q72 262 64 244 Z" fill="#9aa3a4"/>
+  <g fill="#7b8486"><circle cx="118" cy="226" r="9"/><circle cx="164" cy="226" r="9"/><circle cx="210" cy="226" r="9"/><circle cx="256" cy="226" r="9"/><circle cx="302" cy="226" r="9"/></g>
+  <path d="M10 262 q20 -14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#e8f8fc" stroke-width="4" fill="none"/>
+</svg>

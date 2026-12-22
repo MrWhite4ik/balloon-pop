@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <!-- The sun is a fried egg -->
+  <defs>
+    <radialGradient id="yolk" cx=".38" cy=".32" r=".8">
+      <stop offset="0" stop-color="#ffe98f"/>
+      <stop offset=".5" stop-color="#ffc832"/>
+      <stop offset="1" stop-color="#f79f1a"/>
+    </radialGradient>
+  </defs>
+  <path d="M150 20 C188 6 216 34 234 54 C266 62 292 94 277 132 C298 164 284 208 252 222 C240 260 202 286 164 271 C134 294 92 286 76 254 C36 246 8 212 26 174 C4 140 22 96 54 84 C66 46 112 18 150 20 Z" fill="#e9eef0"/>
+  <path d="M150 20 C188 6 216 34 234 54 C266 62 292 94 273 128 C290 158 276 200 246 212 C234 248 198 274 162 260 C132 282 96 274 80 244 C42 236 14 206 30 170 C8 138 22 96 54 84 C66 46 112 18 150 20 Z" fill="#fff"/>
+  <circle cx="150" cy="148" r="74" fill="url(#yolk)"/>
+  <ellipse cx="122" cy="98" rx="20" ry="10" transform="rotate(-28 122 98)" fill="#fff" opacity=".65"/>
+  <path d="M82 128 h136 v8 c0 26 -13 38 -31 38 c-17 0 -28 -12 -30 -32 h-14 c-2 20 -13 32 -30 32 c-18 0 -31 -12 -31 -38 Z" fill="#26262e"/>
+  <path d="M94 136 h18 l-14 22 c-3 -5 -4 -12 -4 -22 Z M170 136 h18 l-15 24 c-3 -6 -4 -14 -3 -24 Z" fill="#fff" opacity=".3"/>
+  <path d="M122 188 q28 24 56 0" stroke="#9a5410" stroke-width="7" stroke-linecap="round" fill="none"/>
+</svg>

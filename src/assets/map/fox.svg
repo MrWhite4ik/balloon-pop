@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <!-- "Just a normal chicken here": a fox with a tied-on beak and a rubber glove for a comb -->
+  <path d="M34 92 L28 22 L78 62 Z M166 92 L172 22 L122 62 Z" fill="#e07a2f"/>
+  <path d="M42 78 L39 42 L66 64 Z M158 78 L161 42 L134 64 Z" fill="#5a3423"/>
+  <path d="M100 52 C150 52 176 88 172 122 C168 154 130 182 100 192 C70 182 32 154 28 122 C24 88 50 52 100 52 Z" fill="#ee8c3a"/>
+  <path d="M28 122 C46 116 74 122 100 150 C126 122 154 116 172 122 C168 154 130 182 100 192 C70 182 32 154 28 122 Z" fill="#fff6ea"/>
+  <path d="M60 220 C60 196 78 184 100 184 S140 196 140 220 Z" fill="#ee8c3a"/>
+  <path d="M74 58 C66 40 70 14 78 12 C86 11 86 28 87 36 C87 20 90 2 98 2 C106 2 107 20 107 36 C109 24 113 10 120 12 C128 15 127 42 122 58 Z" fill="#f0433f"/>
+  <path d="M74 58 h48 v9 h-48 Z" fill="#c9302d"/>
+  <ellipse cx="72" cy="104" rx="11" ry="13" fill="#fff"/><ellipse cx="128" cy="104" rx="11" ry="13" fill="#fff"/>
+  <circle cx="68" cy="106" r="6" fill="#26262e"/><circle cx="124" cy="106" r="6" fill="#26262e"/>
+  <path d="M56 86 l24 -7 M144 86 l-24 -7" stroke="#8a4a1c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 128 Q64 142 78 140 M170 128 Q136 142 122 140" stroke="#6d5a48" stroke-width="3" fill="none"/>
+  <path d="M76 130 Q100 118 124 130 L104 170 Q100 175 96 170 Z" fill="#ffc22e"/>
+  <path d="M104 122 Q116 124 124 130 L104 170 Q100 175 98 172 Z" fill="#eda21c"/>
+</svg>

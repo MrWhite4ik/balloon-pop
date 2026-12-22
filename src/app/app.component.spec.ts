@@ -56,6 +56,10 @@ describe('AppComponent', () => {
     expect(fixture.nativeElement.querySelector('header').textContent).toContain('Rear Eggmiral');
   });
 
+  it('plays in front of the map', () => {
+    expect(fixture.nativeElement.querySelector('.field').firstElementChild.tagName).toBe('APP-MAP');
+  });
+
   it('starts with three chickens and full health', () => {
     expect(app.chickens.length).toBe(3);
     expect(app.hp).toBe(MAX_HP);

@@ -29,9 +29,15 @@
   user-select: none;
 }
 
+/* On a light pill, so it can be read in front of every cloud. */
 .help {
-  margin: 16px;
-  color: #475569;
+  position: relative;
+  width: fit-content;
+  margin: 12px 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 75%);
+  color: #1e293b;
   font-size: 14px;
 }
 
@@ -43,13 +49,15 @@
   z-index: 2;
 }
 
+/* The shadow keeps a white egg visible in front of a cloud. */
 .egg {
   width: 26px;
+  filter: drop-shadow(0 1px 2px rgb(15 23 42 / 55%));
 }
 
 /* The chickens' eggs are brown, so you can tell them from yours. */
 .egg.enemy {
-  filter: brightness(0.55) sepia(1) saturate(2) hue-rotate(-16deg);
+  filter: brightness(0.55) sepia(1) saturate(2) hue-rotate(-16deg) drop-shadow(0 1px 2px rgb(15 23 42 / 55%));
 }
 
 .splat {
