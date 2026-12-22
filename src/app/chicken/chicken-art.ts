@@ -13,13 +13,19 @@ export interface ArtPiece {
   width?: number;
   /** Drawn behind the chicken instead of in front (e.g. a balloon on a string). */
   behind?: boolean;
+  /** Stays upright when the chicken tips over. */
+  upright?: boolean;
 }
+
+/** What a layer does when the chicken moves; also its CSS class. */
+export type LayerKind = '' | 'wing' | 'wing far' | 'upright';
 
 export interface Layer {
   src: string;
   left: number;
   top: number;
   width: number;
+  kind: LayerKind;
 }
 
 const DIR = 'assets/chickens';
@@ -72,28 +78,53 @@ export const CHICKEN_ART: {
     banana: { src: `${DIR}/items/banana.webp`, left: 32, top: 42, width: 32 },
     duck: { src: `${DIR}/items/duck.webp`, left: 36, top: 20, width: 19 },
     baguette: { src: `${DIR}/items/baguette.webp`, left: 22, top: 42, width: 52 },
-    balloon: { src: `${DIR}/items/balloon.webp`, left: 16, top: -30, width: 27.5, behind: true },
+    balloon: { src: `${DIR}/items/balloon.webp`, left: 16, top: -30, width: 27.5, behind: true, upright: true },
   },
 };
+
+/**
+ * Where the open wings go. tools/chicken-wings.mjs opens the folded wing in every skin picture
+ * and prints these numbers; the far wing is the same picture, shifted to the other shoulder.
+ * They flap around the shoulder: see flapping.scss.
+ */
+export const WING_ART = { near: { left: 13, top: -5.5 }, far: { left: 18, top: -8.5 }, width: 46.6 };
+
+export const wingSrc = (skin: Skin): string => `${DIR}/wings/${skin}.webp`;
 
 const toLayer = (piece: ArtPiece): Layer => ({
   src: piece.src,
   left: piece.left ?? 0,
   top: piece.top ?? 0,
   width: piece.width ?? 100,
+  kind: piece.upright ? 'upright' : '',
 });
+
+/** Both open wings of a skin. move shifts them, in % of the box, for a pose with the shoulders elsewhere. */
+export function wingLayers(skin: Skin, move = { x: 0, y: 0 }): { far: Layer; near: Layer } {
+  const place = (at: { left: number; top: number }, kind: LayerKind): Layer => ({
+    src: wingSrc(skin),
+    left: at.left + move.x,
+    top: at.top + move.y,
+    width: WING_ART.width,
+    kind,
+  });
+  return { far: place(WING_ART.far, 'wing far'), near: place(WING_ART.near, 'wing') };
+}
 
 /** The pictures to stack for an outfit, back to front. */
 export function outfitLayers(outfit: ChickenOutfit, art = CHICKEN_ART): Layer[] {
   const item = outfit.item === 'none' ? undefined : art.items[outfit.item];
-  const pieces = [
-    item?.behind ? item : undefined,
-    art.skins[outfit.skin],
-    outfit.eyes === 'normal' ? undefined : art.eyes[outfit.eyes],
-    outfit.hat === 'none' ? undefined : art.hats[outfit.hat],
-    item && !item.behind ? item : undefined,
+  const wings = wingLayers(outfit.skin);
+  const layers = [
+    item?.behind && toLayer(item),
+    wings.far,
+    toLayer(art.skins[outfit.skin]),
+    wings.near,
+    outfit.eyes !== 'normal' && toLayer(art.eyes[outfit.eyes]),
+    outfit.hat !== 'none' && toLayer(art.hats[outfit.hat]),
+    item && !item.behind && toLayer(item),
   ];
-  return pieces.filter((piece): piece is ArtPiece => !!piece).map(toLayer);
+  return layers.filter((layer): layer is Layer => !!layer);
 }
 
 /**
@@ -102,6 +133,7 @@ export function outfitLayers(outfit: ChickenOutfit, art = CHICKEN_ART): Layer[] 
  * for the chicken as drawn (facing right, tail on the left).
  */
 export const SHOOTER_ART = {
+  skin: 'brown' as Skin,
   stand: `${DIR}/skins/brown.webp`,
   crouch: `${DIR}/shooter/crouch.webp`,
   fire: `${DIR}/shooter/fire.webp`,
@@ -110,6 +142,8 @@ export const SHOOTER_ART = {
   cap: { src: `${DIR}/shooter/admiral-cap.webp`, left: 61, top: 1.5, width: 27 },
   /** How far the head is from where it is when standing, in % of the box, so the cap stays on it. */
   headMove: { stand: { x: 0, y: 0 }, crouch: { x: 8.7, y: 22.7 }, fire: { x: 13.7, y: 22.1 } },
+  /** The same for the shoulders, so the wings stay on when you shoot in the air. */
+  shoulderMove: { stand: { x: 0, y: 0 }, crouch: { x: 3.5, y: 5.5 }, fire: { x: 4, y: 2.5 } },
 };
 
 export const EGG_ART = {

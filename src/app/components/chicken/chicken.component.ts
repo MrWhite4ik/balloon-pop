@@ -14,13 +14,17 @@ import { AnimationBuilder, AnimationPlayer, animate, style } from '@angular/anim
 import { IChicken } from '../../chicken/chicken';
 import { SHOOTER_ART, outfitLayers } from '../../chicken/chicken-art';
 import { FEATHER_COLORS, describeOutfit } from '../../chicken/chicken-outfit';
-import { Box, Point, shrink } from '../../eggs/egg-flight';
+import { Box, Facing, Point, shrink, tailPoint, tailToward, tiltToward } from '../../eggs/egg-flight';
 
 /** How long the feather burst plays before the chicken is removed. */
 export const POP_DURATION_MS = 450;
 const FEATHER_COUNT = 10;
 /** The picture has empty corners: an egg must land this far inside the box to count. */
 const HIT_MARGIN = 0.18;
+/** Head up a little while it flies, in degrees. */
+const FLY_TILT = 14;
+
+export type ChickenPose = 'fly' | 'aim' | 'fire';
 
 @Component({
   selector: 'app-chicken',
@@ -38,6 +42,12 @@ export class ChickenComponent implements OnInit, OnDestroy {
   layers = computed(() => outfitLayers(this.chicken().outfit));
   label = computed(() => `Shoot an egg at the ${describeOutfit(this.chicken().outfit)}`);
   popped = signal(false);
+  pose = signal<ChickenPose>('fly');
+  /** Which way the tail points. The pictures are drawn with the tail on the left. */
+  facing = signal<Facing>('left');
+  /** How far the tail is tipped down, in degrees. */
+  tilt = signal(FLY_TILT);
+  readonly tail = SHOOTER_ART.tail;
   feathers: string[] = [];
 
   private animBuilder = inject(AnimationBuilder);
@@ -46,6 +56,7 @@ export class ChickenComponent implements OnInit, OnDestroy {
   private popTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    this.facing.set(this.chicken().facing);
     this.fly();
   }
 
@@ -58,6 +69,27 @@ export class ChickenComponent implements OnInit, OnDestroy {
     // The field behind would treat the same click as a shot at an empty spot.
     event.stopPropagation();
     if (!this.popped()) this.chickenAimed.emit();
+  }
+
+  /** Turns its back to the target and points its tail at it. Call again to follow a target that moves. */
+  aimAt(target: Point): void {
+    const from = this.center();
+    if (this.pose() === 'fly') {
+      this.pose.set('aim');
+      this.facing.set(tailToward(from.x, target.x));
+    }
+    this.tilt.set(tiltToward(from, target, this.facing(), this.tail));
+  }
+
+  /** The kick and the puff as its egg comes out. */
+  fire(): void {
+    this.pose.set('fire');
+  }
+
+  /** Done shooting: fly on. */
+  relax(): void {
+    this.pose.set('fly');
+    this.tilt.set(FLY_TILT);
   }
 
   /** Hit by an egg: burst into feathers, then report the pop. */
@@ -79,13 +111,9 @@ export class ChickenComponent implements OnInit, OnDestroy {
     return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
   }
 
-  /** Where this chicken's own eggs come out (its tail, on the left), in viewport px. */
+  /** Where this chicken's own eggs come out, in viewport px. */
   tailPoint(): Point {
-    const box = this.box();
-    return {
-      x: box.left + ((box.right - box.left) * SHOOTER_ART.tail.x) / 100,
-      y: box.top + ((box.bottom - box.top) * SHOOTER_ART.tail.y) / 100,
-    };
+    return tailPoint(this.box(), this.tail, this.facing(), this.tilt());
   }
 
   private box(): Box {
@@ -99,13 +127,10 @@ export class ChickenComponent implements OnInit, OnDestroy {
     const buffer = 20;
     const maxLeft = Math.max(0, window.innerWidth - el.clientWidth - buffer);
     const left = Math.floor(Math.random() * maxLeft);
-    const minSeconds = 5;
-    const secondsVariation = 5;
-    const seconds = minSeconds + Math.random() * secondsVariation;
     this.player = this.animBuilder
       .build([
         style({ translate: `${left}px 0`, position: 'fixed', left: 0, bottom: 0 }),
-        animate(`${seconds}s ease-in-out`, style({ translate: `${left}px -100vh` })),
+        animate(`${this.chicken().flightMs}ms ease-in-out`, style({ translate: `${left}px -100vh` })),
       ])
       .create(el);
     this.player.onDone(() => {

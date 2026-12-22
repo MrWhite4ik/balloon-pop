@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AnimationBuilder } from '@angular/animations';
 import { ChickenComponent, POP_DURATION_MS } from './chicken.component';
 import { IChicken } from '../../chicken/chicken';
-import { CHICKEN_ART } from '../../chicken/chicken-art';
+import { CHICKEN_ART, wingSrc } from '../../chicken/chicken-art';
 
 /** Stands in for the flight animation, so a test decides when the chicken reaches the top. */
 class FakeFlight {
@@ -36,6 +36,8 @@ describe('ChickenComponent', () => {
   const chicken: IChicken = {
     id: 'chicken-test',
     outfit: { skin: 'golden', hat: 'crown', eyes: 'sunglasses', item: 'banana' },
+    facing: 'left',
+    flightMs: 6000,
   };
 
   const button = () => fixture.nativeElement.querySelector('button') as HTMLButtonElement;
@@ -63,11 +65,47 @@ describe('ChickenComponent', () => {
   it('draws one picture per layer of the outfit', () => {
     const images = Array.from(fixture.nativeElement.querySelectorAll('img')) as HTMLImageElement[];
     expect(images.map((img) => img.getAttribute('src'))).toEqual([
+      wingSrc('golden'),
       CHICKEN_ART.skins.golden.src,
+      wingSrc('golden'),
       CHICKEN_ART.eyes.sunglasses.src,
       CHICKEN_ART.hats.crown.src,
       CHICKEN_ART.items.banana.src,
     ]);
+  });
+
+  describe('shooting', () => {
+    const body = () => fixture.nativeElement.querySelector('.body') as HTMLElement;
+    const puff = () => fixture.nativeElement.querySelector('.puff');
+    beforeEach(() => spyOn(component, 'center').and.returnValue({ x: 500, y: 100 }));
+
+    it('turns its back to you and tips its tail at you', () => {
+      component.aimAt({ x: 900, y: 500 });
+      fixture.detectChanges();
+      expect(component.facing()).toBe('right');
+      expect(component.tilt()).toBeGreaterThan(20);
+      expect(body().classList).toContain('aim');
+      expect(body().style.getPropertyValue('--turn')).toBe('-1');
+      expect(puff()).toBeNull();
+    });
+
+    it('does not spin around when you run underneath while it aims', () => {
+      component.aimAt({ x: 900, y: 500 });
+      component.aimAt({ x: 100, y: 500 });
+      expect(component.facing()).toBe('right');
+    });
+
+    it('kicks and puffs when the egg leaves, then flies on', () => {
+      component.aimAt({ x: 100, y: 500 });
+      component.fire();
+      fixture.detectChanges();
+      expect(body().classList).toContain('fire');
+      expect(puff()).not.toBeNull();
+      component.relax();
+      fixture.detectChanges();
+      expect(component.pose()).toBe('fly');
+      expect(puff()).toBeNull();
+    });
   });
 
   it('describes the chicken for screen readers', () => {
@@ -131,15 +169,18 @@ describe('ChickenComponent hit areas', () => {
       providers: [{ provide: AnimationBuilder, useValue: { build: () => ({ create: () => new FakeFlight() }) } }],
     }).compileComponents();
     const fixture = TestBed.createComponent(ChickenComponent);
-    fixture.componentRef.setInput('chicken', { id: 'c', outfit: { skin: 'brown', hat: 'none', eyes: 'normal', item: 'none' } });
+    fixture.componentRef.setInput('chicken', { id: 'c', outfit: { skin: 'brown', hat: 'none', eyes: 'normal', item: 'none' }, facing: 'left', flightMs: 6000 });
     fixture.detectChanges();
     const button = fixture.nativeElement.querySelector('button') as HTMLElement;
     spyOn(button, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 0, 100, 100));
     const chicken = fixture.componentInstance;
     expect(chicken.center()).toEqual({ x: 50, y: 50 });
+    chicken.tilt.set(0);
     const tail = chicken.tailPoint();
     expect(tail.x).toBeCloseTo(17.5);
     expect(tail.y).toBeCloseTo(61.3);
+    chicken.facing.set('right');
+    expect(chicken.tailPoint().x).toBeCloseTo(82.5);
     const box = chicken.hitBox();
     expect([box.left, box.top, box.right, box.bottom].map((n) => Math.round(n))).toEqual([18, 18, 82, 82]);
   });

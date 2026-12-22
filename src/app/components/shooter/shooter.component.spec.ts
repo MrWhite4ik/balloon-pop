@@ -43,6 +43,22 @@ describe('ShooterComponent', () => {
     expect(shownPose().classList).toContain('flipped');
   });
 
+  it('opens its wings only in the air, and tells the page how high it is', () => {
+    const wings = () => shownPose().querySelectorAll('.wing').length;
+    expect(wings()).toBe(0);
+    fixture.componentRef.setInput('lift', 80);
+    fixture.detectChanges();
+    expect(wings()).toBe(2);
+    expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--lift')).toBe('80px');
+  });
+
+  it('waddles while it walks', () => {
+    expect(shownPose().classList).not.toContain('walking');
+    fixture.componentRef.setInput('walking', true);
+    fixture.detectChanges();
+    expect(shownPose().classList).toContain('walking');
+  });
+
   it('fires from the tail, on whichever side it points', () => {
     const left = shooter.tailPoint('left');
     const right = shooter.tailPoint('right');

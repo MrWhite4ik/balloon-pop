@@ -1,3 +1,5 @@
+@use '../../chicken/flapping';
+
 :host {
   display: block;
 }
@@ -17,10 +19,92 @@
   border-radius: 12px;
 }
 
+/* Turns around (--turn is 1 or -1) and tips the tail down (--tilt). */
+.body {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--turn)) rotate(calc(-1 * var(--tilt)));
+  transition: transform 180ms ease-out;
+}
+
+.body.fly {
+  animation: bob 300ms ease-in-out infinite alternate;
+}
+
+/* Taking aim: a wiggle of the behind. */
+.body.aim {
+  animation: wiggle 110ms ease-in-out infinite alternate;
+}
+
+/* The egg is out: a kick forward. */
+.body.fire {
+  animation: kick 220ms ease-out;
+}
+
 img {
   position: absolute;
   pointer-events: none;
   user-select: none;
+}
+
+/* A balloon hangs from its string, however the chicken tips. */
+.upright {
+  transform-origin: 50% 100%;
+  transform: rotate(var(--tilt));
+  transition: transform 180ms ease-out;
+}
+
+/* A cloud out of the tail, blown backwards. */
+.puff {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle at 62% 50%, #fff 0 24%, transparent 26%),
+    radial-gradient(circle at 38% 32%, #f8fafc 0 20%, transparent 22%),
+    radial-gradient(circle at 36% 68%, #f8fafc 0 20%, transparent 22%),
+    radial-gradient(circle at 20% 50%, #e2e8f0 0 16%, transparent 18%);
+  filter: drop-shadow(0 0 1px rgb(15 23 42 / 45%));
+  pointer-events: none;
+  animation: puff 220ms ease-out forwards;
+}
+
+@keyframes bob {
+  from {
+    translate: 0 3px;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes wiggle {
+  from {
+    rotate: -5deg;
+    scale: 1.05 0.95;
+  }
+  to {
+    rotate: 5deg;
+    scale: 0.97 1.04;
+  }
+}
+
+@keyframes kick {
+  30% {
+    translate: calc(var(--turn) * 14px) -12px;
+    scale: 1.12 0.92;
+  }
+}
+
+@keyframes puff {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: translateX(-60%) scale(1.5);
+    opacity: 0.2;
+  }
 }
 
 .feather {

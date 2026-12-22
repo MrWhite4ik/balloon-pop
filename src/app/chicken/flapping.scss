@@ -1,0 +1,20 @@
+// Open wings that flap around the shoulder. Used by the flying chickens and by yours when it jumps.
+.wing {
+  // The shoulder, in % of the wing's picture: the hinge that tools/chicken-wings.mjs prints.
+  transform-origin: 92.2% 84.8%;
+  animation: flap 150ms ease-in-out infinite alternate;
+}
+
+.wing.far {
+  filter: brightness(0.72);
+}
+
+// Seen from the side, a wing that swings down gets flatter, vanishes edge-on and opens again below.
+@keyframes flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.7);
+  }
+}

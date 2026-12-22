@@ -1,15 +1,17 @@
+@use '../../chicken/flapping';
+
 :host {
   position: fixed;
   left: 50%;
   bottom: 4px;
   width: 160px;
   height: 160px;
-  translate: -50% 0;
+  translate: -50% calc(-1 * var(--lift, 0px));
   pointer-events: none;
   z-index: 2;
 }
 
-/* Marks your chicken: an orange ring at its feet and a label above it, clear of the cap. */
+/* Marks your chicken: a label above it, clear of the cap, and an orange ring that stays on the ground when it jumps. */
 :host::before {
   content: '';
   position: absolute;
@@ -20,6 +22,7 @@
   border-radius: 50%;
   border: 3px solid #f29b2e;
   background: rgb(242 155 46 / 20%);
+  translate: 0 var(--lift, 0px);
 }
 
 .you {
@@ -41,6 +44,9 @@
   position: absolute;
   inset: 0;
   visibility: hidden;
+  /* Keeps the far wing, which is behind the body, in front of the ring. */
+  isolation: isolate;
+  transition: transform 110ms ease-out;
 }
 
 .pose.shown {
@@ -49,6 +55,29 @@
 
 .pose.flipped {
   transform: scaleX(-1);
+}
+
+.pose.walking {
+  transform-origin: 50% 100%;
+  animation: waddle 130ms ease-in-out infinite alternate;
+}
+
+.wing.far {
+  z-index: -1;
+}
+
+@keyframes waddle {
+  from {
+    rotate: -5deg;
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+  to {
+    rotate: 5deg;
+    translate: 0 0;
+  }
 }
 
 img {
