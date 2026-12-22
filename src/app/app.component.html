@@ -14,6 +14,7 @@
 </header>
 
 <main class="field" (click)="onFieldClick($event)">
+  <app-map></app-map>
   <p class="help">Click to shoot an egg. Move with ← → or A / D, jump with ↑ or W.</p>
 
   @for (chicken of chickens; track chicken.id) {

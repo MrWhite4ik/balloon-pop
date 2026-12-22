@@ -9,6 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { ChickenComponent } from './components/chicken/chicken.component';
+import { MapComponent } from './components/map/map.component';
 import { ShooterComponent, ShooterPose } from './components/shooter/shooter.component';
 import { IChicken, IN_SIGHT, createChicken } from './chicken/chicken';
 import { EGG_ART } from './chicken/chicken-art';
@@ -66,7 +67,7 @@ export interface Splat {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChickenComponent, ShooterComponent],
+  imports: [ChickenComponent, MapComponent, ShooterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

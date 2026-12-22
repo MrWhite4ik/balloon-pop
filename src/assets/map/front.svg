@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ccb5e"/>
+      <stop offset="1" stop-color="#62a645"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecd19c"/>
+      <stop offset="1" stop-color="#d6b274"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbf0dc"/>
+      <stop offset="1" stop-color="#e6d0ae"/>
+    </linearGradient>
+    <pattern id="fence" width="40" height="120" patternUnits="userSpaceOnUse" x="0" y="722">
+      <rect y="24" width="40" height="8" fill="#e9dfcc"/>
+      <rect y="50" width="40" height="8" fill="#e9dfcc"/>
+      <path d="M9 14 L20 0 L31 14 V80 H9 Z" fill="#fffaf0"/>
+      <path d="M26 7 L31 14 V80 H26 Z" fill="#e4d8c1"/>
+    </pattern>
+    <g id="flower">
+      <path d="M0 0 C-2 10 2 18 0 28" stroke="#4d8d36" stroke-width="3" fill="none"/>
+      <path d="M0 18 q10 -8 14 0 q-8 6 -14 0" fill="#4d8d36"/>
+      <path d="M-15 -2 C-19 -11 -9 -17 -3 -14 C3 -20 15 -15 14 -6 C20 0 13 10 5 8 C-1 13 -14 9 -15 -2 Z" fill="#fff"/>
+      <circle cy="-3" r="6.5" fill="#ffbf2e"/>
+      <circle cx="-2" cy="-5" r="2" fill="#ffe49a"/>
+    </g>
+    <g id="tuft" stroke="#4f9438" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M0 0 C-2 -8 -6 -12 -9 -14 M0 0 V-18 M0 0 C2 -8 6 -12 9 -14"/>
+    </g>
+  </defs>
+
+  <!-- Mount Yolkano -->
+  <g>
+    <path d="M762 330 C842 372 896 490 896 580 C896 668 830 706 740 706 C650 706 584 668 584 580 C584 490 638 372 718 330 l10 26 12 -18 11 22 Z" fill="url(#shell)"/>
+    <path d="M642 520 q14 10 8 26 M828 470 q-14 8 -10 26 M850 590 q-16 4 -18 20" stroke="#d3b98f" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M718 330 C704 337 690 349 678 364 C672 392 690 400 688 430 C687 452 706 454 708 434 C709 414 722 416 724 440 C727 476 723 508 736 522 C750 534 762 518 760 494 C758 462 762 438 776 436 C792 436 784 474 800 472 C816 468 806 424 806 400 C808 386 806 374 800 364 C789 350 777 338 762 330 l-11 30 -11 -22 -12 18 Z" fill="#ffc638"/>
+    <path d="M700 356 C692 372 700 386 700 404 M748 392 C742 420 744 454 745 488" stroke="#ffe59b" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <!-- it is asleep -->
+    <path d="M680 590 q16 13 32 0 M768 590 q16 13 32 0" stroke="#8b6b45" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <ellipse cx="740" cy="622" rx="11" ry="14" fill="#8b6b45"/>
+    <circle cx="668" cy="616" r="14" fill="#f4b69a" opacity=".6"/>
+    <circle cx="812" cy="616" r="14" fill="#f4b69a" opacity=".6"/>
+  </g>
+
+  <!-- Hills -->
+  <path d="M430 720 C520 640 610 640 720 668 S930 600 1090 612 S1400 540 1600 596 V900 H430 Z" fill="#bfe0a2"/>
+  <path d="M0 742 C120 690 260 700 380 716 S640 688 800 706 S1100 646 1260 668 S1500 640 1600 660 V900 H0 Z" fill="#a2d27e"/>
+
+  <!-- Windmill; its blades are blades.svg -->
+  <g>
+    <path d="M948 566 h64 l20 190 h-104 Z" fill="#f8ecd6"/>
+    <path d="M992 566 h20 l20 190 h-28 Z" fill="#e2cfae"/>
+    <path d="M943 612 h74 l3 24 h-79 Z M934 700 h92 l3 24 h-98 Z" fill="#d9634c" opacity=".85"/>
+    <path d="M940 568 C940 526 1020 526 1020 568 Z" fill="#9a5b3c"/>
+    <rect x="970" y="650" width="22" height="30" rx="11" fill="#6b4a35"/>
+  </g>
+
+  <!-- The coop -->
+  <g>
+    <path d="M1158 560 h232 v186 h-232 Z" fill="#d7604a"/>
+    <path d="M1158 560 h232 v186 h-232 Z M1190 560 v186 M1222 560 v186 M1254 560 v186 M1294 560 v186 M1326 560 v186 M1358 560 v186" stroke="#bd4d39" stroke-width="3" fill="none"/>
+    <path d="M1132 574 L1174 506 L1274 456 L1374 506 L1416 574 L1394 584 L1358 524 L1274 482 L1190 524 L1154 584 Z" fill="#7d4334"/>
+    <path d="M1190 524 L1274 482 L1358 524 L1392 582 H1156 Z" fill="#cf5944"/>
+    <!-- nosy resident -->
+    <circle cx="1274" cy="532" r="25" fill="#4a2a24" stroke="#fff3df" stroke-width="7"/>
+    <circle cx="1265" cy="530" r="7" fill="#fff"/><circle cx="1283" cy="530" r="7" fill="#fff"/>
+    <circle cx="1267" cy="532" r="3.2" fill="#1f1512"/><circle cx="1285" cy="532" r="3.2" fill="#1f1512"/>
+    <path d="M1270 539 h9 l-4.500 8 Z" fill="#f5a623"/>
+    <!-- sign -->
+    <rect x="1184" y="592" width="180" height="38" rx="6" fill="#fff3df" stroke="#8a5a41" stroke-width="4"/>
+    <text x="1274" y="619" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-weight="700" font-size="22" fill="#33475f" textLength="152" lengthAdjust="spacingAndGlyphs">EGG NAVY</text>
+    <!-- door -->
+    <rect x="1229" y="648" width="90" height="98" fill="#b84936" stroke="#fff3df" stroke-width="6"/>
+    <path d="M1274 648 v98 M1232 651 l39 92 M1271 651 l-39 92 M1277 651 l39 92 M1316 651 l-39 92" stroke="#fff3df" stroke-width="5"/>
+    <!-- weather hen -->
+    <path d="M1274 458 v-36 M1250 432 h48" stroke="#4a3a38" stroke-width="4" stroke-linecap="round"/>
+    <path d="M1252 398 c6 10 14 12 22 10 c4 -8 4 -16 12 -18 l8 5 -6 3 c0 14 -8 26 -20 26 c-12 0 -18 -12 -16 -26 Z" fill="#4a3a38"/>
+  </g>
+
+  <!-- Egg house in an egg cup -->
+  <g>
+    <path d="M1500 474 C1548 474 1578 556 1578 604 C1578 650 1544 668 1500 668 C1456 668 1422 650 1422 604 C1422 556 1452 474 1500 474 Z" fill="url(#shell)"/>
+    <rect x="1476" y="540" width="34" height="40" rx="17" fill="#6fb5d6" stroke="#fff" stroke-width="5"/>
+    <path d="M1493 540 v40 M1476 560 h34" stroke="#fff" stroke-width="4"/>
+    <path d="M1412 622 h176 c0 58 -40 84 -74 90 v18 c22 4 38 12 38 22 h-104 c0 -10 16 -18 38 -22 v-18 c-34 -6 -74 -32 -74 -90 Z" fill="#4c93bd"/>
+    <path d="M1412 622 h176 l-1 16 h-174 Z" fill="#6fb5d6"/>
+    <path d="M1424 660 q19 -16 38 0 t38 0 t38 0 t36 0" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/>
+  </g>
+
+  <!-- Front meadow -->
+  <path d="M0 770 C180 742 420 760 640 754 S1160 732 1600 752 V900 H0 Z" fill="url(#grass)"/>
+
+  <!-- The scarecrow is a cook: nothing scares a chicken more -->
+  <g>
+    <path d="M330 640 V812" stroke="#8a5a34" stroke-width="12" stroke-linecap="round"/>
+    <path d="M238 676 H424" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+    <path d="M250 662 l-22 -8 m22 14 l-26 2 m26 6 l-20 12 M410 662 l20 -8 m-20 14 l24 2" stroke="#e8c469" stroke-width="5" stroke-linecap="round"/>
+    <path d="M250 656 h160 l4 36 h-46 l8 84 h-92 l8 -84 h-46 Z" fill="#fff"/>
+    <path d="M352 692 l8 84 h16 l-8 -84 h46 l-4 -36 h-18 Z" fill="#dfe6ec"/>
+    <g fill="#33475f"><circle cx="318" cy="702" r="4"/><circle cx="342" cy="702" r="4"/><circle cx="318" cy="726" r="4"/><circle cx="342" cy="726" r="4"/><circle cx="318" cy="750" r="4"/><circle cx="342" cy="750" r="4"/></g>
+    <path d="M306 652 l24 16 24 -16 -6 22 -18 -8 -18 8 Z" fill="#d9634c"/>
+    <circle cx="330" cy="624" r="31" fill="#ecc98f"/>
+    <path d="M314 616 l10 10 m0 -10 l-10 10 M337 616 l10 10 m0 -10 l-10 10" stroke="#5d4229" stroke-width="4" stroke-linecap="round"/>
+    <path d="M314 638 q16 12 32 0 M320 638 v7 M330 641 v7 M340 638 v7" stroke="#5d4229" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M300 602 h60 v-20 c22 -6 18 -40 -8 -36 c-8 -20 -38 -20 -44 0 c-26 -4 -30 30 -8 36 Z" fill="#fff"/>
+    <path d="M344 602 h16 v-20 c22 -6 18 -40 -8 -36 c10 12 4 30 -8 34 Z" fill="#dfe6ec"/>
+    <path d="M300 602 h60 v-9 h-60 Z" fill="#c9d3dc"/>
+    <!-- his frying pan -->
+    <path d="M424 676 l30 -20" stroke="#3b4148" stroke-width="10" stroke-linecap="round"/>
+    <ellipse cx="482" cy="640" rx="38" ry="30" fill="#3b4148"/>
+    <ellipse cx="482" cy="637" rx="30" ry="22" fill="#545c65"/>
+    <path d="M462 638 c-4 -12 12 -18 20 -13 c10 -7 24 2 20 12 c2 12 -14 16 -22 11 c-8 4 -18 0 -18 -10 Z" fill="#fff"/>
+    <circle cx="484" cy="636" r="7.500" fill="#ffbf2e"/>
+    <!-- a chick that is not impressed -->
+    <ellipse cx="268" cy="640" rx="17" ry="15" fill="#ffd84d"/>
+    <circle cx="262" cy="622" r="11" fill="#ffd84d"/>
+    <circle cx="258" cy="620" r="2.400" fill="#3a2c12"/>
+    <path d="M252 623 l-9 3 9 3 Z" fill="#f08a24"/>
+    <path d="M268 638 q10 -4 14 4 q-8 8 -14 -4" fill="#f2bd2c"/>
+  </g>
+
+  <!-- Fence, with a gap where the farm road comes through -->
+  <rect y="722" width="560" height="80" fill="url(#fence)"/>
+  <rect x="1040" y="722" width="560" height="80" fill="url(#fence)"/>
+
+  <!-- Warning: low-flying eggs -->
+  <g>
+    <rect x="843" y="700" width="12" height="118" rx="3" fill="#8b949c"/>
+    <path d="M849 612 l62 62 -62 62 -62 -62 Z" fill="#33302a" stroke="#33302a" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M849 620 l54 54 -54 54 -54 -54 Z" fill="#ffd23f"/>
+    <path d="M851 664 c11 0 18 16 18 25 c0 10 -8 16 -18 16 s-18 -6 -18 -16 c0 -9 7 -25 18 -25 Z" fill="#33302a"/>
+    <path d="M837 656 v-14 M851 652 v-16 M865 656 v-14" stroke="#33302a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Meadow in front of the fence -->
+  <path d="M0 806 C200 790 460 802 700 796 S1240 786 1600 800 V900 H0 Z" fill="url(#grass)"/>
+  <use href="#tuft" x="70" y="824"/><use href="#tuft" x="226" y="836"/><use href="#tuft" x="436" y="822"/><use href="#tuft" x="612" y="834"/>
+  <use href="#tuft" x="760" y="822"/><use href="#tuft" x="940" y="832"/><use href="#tuft" x="1100" y="818"/><use href="#tuft" x="1392" y="832"/><use href="#tuft" x="1540" y="820"/>
+  <use href="#flower" x="130" y="814"/><use href="#flower" x="176" y="826"/><use href="#flower" x="392" y="820"/><use href="#flower" x="540" y="812"/>
+  <use href="#flower" x="668" y="822"/><use href="#flower" x="905" y="814"/><use href="#flower" x="1010" y="824"/><use href="#flower" x="1052" y="812"/>
+  <use href="#flower" x="1440" y="816"/><use href="#flower" x="1488" y="828"/>
+
+  <!-- The path you walk on -->
+  <path d="M0 858 C140 846 300 862 470 852 S820 860 1010 850 S1390 862 1600 850 V900 H0 Z" fill="url(#path)"/>
+  <path d="M0 858 C140 846 300 862 470 852 S820 860 1010 850 S1390 862 1600 850" stroke="#c39a5b" stroke-width="4" fill="none" opacity=".6"/>
+  <g fill="#c9a566"><ellipse cx="120" cy="880" rx="13" ry="5"/><ellipse cx="360" cy="874" rx="9" ry="4"/><ellipse cx="590" cy="886" rx="14" ry="5"/><ellipse cx="880" cy="876" rx="10" ry="4"/><ellipse cx="1130" cy="886" rx="13" ry="5"/><ellipse cx="1330" cy="874" rx="9" ry="4"/><ellipse cx="1530" cy="884" rx="12" ry="5"/></g>
+</svg>

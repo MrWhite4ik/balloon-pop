@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <!-- The windmill turns four spatulas -->
+  <defs>
+    <g id="blade">
+      <path d="M150 150 V84" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+      <path d="M122 24 Q122 12 134 12 H166 Q178 12 178 24 L172 76 Q170 88 158 88 H142 Q130 88 128 76 Z" fill="#eef1f3"/>
+      <path d="M164 12 H166 Q178 12 178 24 L172 76 Q170 88 158 88 H152 Q160 84 161 76 Z" fill="#cfd7dc"/>
+      <path d="M139 28 l2 42 M150 28 V70 M161 28 l-2 42" stroke="#9fb0ba" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#blade"/><use href="#blade" transform="rotate(90 150 150)"/><use href="#blade" transform="rotate(180 150 150)"/><use href="#blade" transform="rotate(270 150 150)"/>
+  <circle cx="150" cy="150" r="17" fill="#fff"/>
+  <circle cx="150" cy="150" r="10" fill="#ffbf2e"/>
+</svg>

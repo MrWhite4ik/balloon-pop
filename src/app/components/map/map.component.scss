@@ -1,0 +1,182 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A light haze over the whole map, so the chickens in front of it stand out. */
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 16%);
+}
+
+/* Always as big as the field and never stretched: a wide field cuts off some sky, a narrow one the sides.
+   The ground stays at the bottom. The parts of the farm are placed in % of this 1600 x 900 stage. */
+.stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100vw, (100vh - 4rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+}
+
+img {
+  display: block;
+  user-select: none;
+  /* Tailwind limits pictures to the width of their box. */
+  max-width: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+/* The sun and the clouds hang from the top of the field instead, so they are never cut off. */
+.sky {
+  position: absolute;
+  inset: 0;
+}
+
+.sun {
+  position: absolute;
+  right: 9%;
+  top: 4%;
+  width: clamp(110px, 13vw, 230px);
+  animation: rock 7s ease-in-out infinite alternate;
+}
+
+/* As wide as its parent, so moving it by 100% crosses the whole sky or sea. */
+.drift {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  animation: drift linear infinite;
+}
+
+.drift.hen {
+  top: 9%;
+  animation-duration: 110s;
+  animation-delay: -38s;
+
+  img {
+    width: clamp(120px, 16vw, 280px);
+  }
+}
+
+.drift.drumstick {
+  top: 22%;
+  opacity: 0.9;
+  animation-duration: 150s;
+  animation-delay: -100s;
+
+  img {
+    width: clamp(90px, 12vw, 200px);
+  }
+}
+
+.drift.small {
+  top: 32%;
+  opacity: 0.75;
+  animation-duration: 210s;
+  animation-delay: -165s;
+
+  img {
+    width: clamp(80px, 11vw, 180px);
+  }
+}
+
+/* Sails across the sea, behind the scarecrow, the volcano and the hills. */
+.drift.ship {
+  top: 54%;
+  animation-duration: 95s;
+  animation-delay: -16s;
+
+  img {
+    width: 15%;
+    transform-origin: 50% 88%;
+    animation: rock 2.6s ease-in-out infinite alternate;
+  }
+}
+
+.blades {
+  position: absolute;
+  left: 54%;
+  top: 50%;
+  width: 14.5%;
+  animation: turn 16s linear infinite;
+}
+
+/* The fox looks out from behind the bush now and then. The den cuts it off at the ground. */
+.den {
+  position: absolute;
+  left: 67.5%;
+  top: 71%;
+  width: 7.5%;
+  height: 20%;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    animation: peek 13s ease-in-out infinite;
+  }
+}
+
+.bush {
+  position: absolute;
+  left: 64.5%;
+  top: 82%;
+  width: 13.5%;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes rock {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes peek {
+  0%,
+  46%,
+  78%,
+  100% {
+    transform: translateY(110%);
+  }
+  52%,
+  58% {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  64%,
+  72% {
+    transform: translateY(0) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation-play-state: paused;
+  }
+}
