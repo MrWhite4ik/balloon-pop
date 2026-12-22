@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "ng-balloon-pop": {
+    "rear-eggmiral": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/ng-balloon-pop",
+            "outputPath": "dist/rear-eggmiral",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -62,10 +62,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "ng-balloon-pop:build:production"
+              "buildTarget": "rear-eggmiral:build:production"
             },
             "development": {
-              "buildTarget": "ng-balloon-pop:build:development"
+              "buildTarget": "rear-eggmiral:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -73,7 +73,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "ng-balloon-pop:build"
+            "buildTarget": "rear-eggmiral:build"
           }
         },
         "test": {

@@ -50,6 +50,10 @@ describe('AppComponent', () => {
     tick(CROUCH_MS);
   };
 
+  it('shows the name of the game', () => {
+    expect(fixture.nativeElement.querySelector('header').textContent).toContain('Rear Eggmiral');
+  });
+
   it('starts with three chickens and full health', () => {
     expect(app.chickens.length).toBe(3);
     expect(app.hp).toBe(MAX_HP);
