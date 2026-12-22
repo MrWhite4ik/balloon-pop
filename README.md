@@ -1,4 +1,6 @@
-# NgBalloonPop
+# Rear Eggmiral
+
+A browser game where you are a chicken that shoots eggs out of its rear. Click to shoot the flying chickens, and dodge their eggs with ← → or A / D.
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.7.
 
