@@ -25,16 +25,10 @@ export interface Layer {
 const DIR = 'assets/chickens';
 
 /**
- * Stand-ins drawn for the old cartoon chicken, scaled and moved onto the real chicken's
- * head and wing until their Gemini versions arrive.
- */
-const ON_HEAD = { left: 40.7, top: 2.8, width: 41 };
-const ON_WING = { left: -1.6, top: -6, width: 90 };
-
-/**
  * Where every layer's picture comes from.
- * Skins are made with tools/chicken-art.mjs from Gemini pictures, all cut with the same frame
- * (--frame 70,40,914), so every skin lines up and a hat placed once fits all of them.
+ * They are made with tools/chicken-art.mjs from Gemini pictures. All skins are cut with the same
+ * frame (--frame 70,40,914), so they line up and a hat placed once fits all of them.
+ * The glasses are mirrored (--flip) and lose the arm on the far side of the head (--erase).
  * To add or replace a picture: process it with that tool into src/assets/chickens and change
  * the path here; nudge left/top/width until the piece sits right.
  */
@@ -58,19 +52,27 @@ export const CHICKEN_ART: {
     party: { src: `${DIR}/hats/party.webp`, left: 66.3, top: -4.4, width: 15 },
     cowboy: { src: `${DIR}/hats/cowboy.webp`, left: 60.8, top: 4.6, width: 26 },
     crown: { src: `${DIR}/hats/crown.webp`, left: 66.3, top: 5.2, width: 15 },
-    beanie: { src: `${DIR}/hats/beanie.svg`, ...ON_HEAD },
-    chef: { src: `${DIR}/hats/chef.svg`, ...ON_HEAD },
+    chef: { src: `${DIR}/hats/chef.webp`, left: 60.5, top: -3.2, width: 25 },
+    pirate: { src: `${DIR}/hats/pirate.webp`, left: 58, top: 2.9, width: 31 },
+    tophat: { src: `${DIR}/hats/tophat.webp`, left: 61.5, top: -1, width: 24 },
+    sombrero: { src: `${DIR}/hats/sombrero.webp`, left: 50, top: -3.8, width: 48 },
+    clown: { src: `${DIR}/hats/clown.webp`, left: 63, top: -5.4, width: 21 },
+    santa: { src: `${DIR}/hats/santa.webp`, left: 54.5, top: -3.2, width: 31 },
+    viking: { src: `${DIR}/hats/viking.webp`, left: 62, top: -4.6, width: 24 },
+    football: { src: `${DIR}/hats/football.webp`, left: 60.5, top: 0.6, width: 27.5 },
+    police: { src: `${DIR}/hats/police.webp`, left: 60.5, top: 0.4, width: 28 },
+    ninja: { src: `${DIR}/hats/ninja.webp`, left: 57.5, top: 4.6, width: 28 },
   },
   eyes: {
-    sunglasses: { src: `${DIR}/eyes/sunglasses.svg`, ...ON_HEAD },
-    hearts: { src: `${DIR}/eyes/hearts.svg`, ...ON_HEAD },
-    monocle: { src: `${DIR}/eyes/monocle.svg`, ...ON_HEAD },
+    sunglasses: { src: `${DIR}/eyes/sunglasses.webp`, left: 64, top: 8.8, width: 19 },
+    hearts: { src: `${DIR}/eyes/hearts.webp`, left: 64, top: 8.2, width: 19.4 },
+    monocle: { src: `${DIR}/eyes/monocle.webp`, left: 66.9, top: 10.9, width: 11 },
   },
   items: {
-    banana: { src: `${DIR}/items/banana.svg`, ...ON_WING },
-    duck: { src: `${DIR}/items/duck.svg`, ...ON_WING },
-    baguette: { src: `${DIR}/items/baguette.svg`, ...ON_WING },
-    balloon: { src: `${DIR}/items/balloon.svg`, ...ON_WING, behind: true },
+    banana: { src: `${DIR}/items/banana.webp`, left: 32, top: 42, width: 32 },
+    duck: { src: `${DIR}/items/duck.webp`, left: 36, top: 20, width: 19 },
+    baguette: { src: `${DIR}/items/baguette.webp`, left: 22, top: 42, width: 52 },
+    balloon: { src: `${DIR}/items/balloon.webp`, left: 16, top: -30, width: 27.5, behind: true },
   },
 };
 
@@ -104,10 +106,13 @@ export const SHOOTER_ART = {
   crouch: `${DIR}/shooter/crouch.webp`,
   fire: `${DIR}/shooter/fire.webp`,
   tail: { x: 17.5, y: 61.3 },
+  /** Only the player is an admiral. Placed for the standing pose. */
+  cap: { src: `${DIR}/shooter/admiral-cap.webp`, left: 61, top: 1.5, width: 27 },
+  /** How far the head is from where it is when standing, in % of the box, so the cap stays on it. */
+  headMove: { stand: { x: 0, y: 0 }, crouch: { x: 8.7, y: 22.7 }, fire: { x: 13.7, y: 22.1 } },
 };
 
-/** Stand-ins until the Gemini egg pictures are made. */
 export const EGG_ART = {
-  egg: `${DIR}/eggs/egg.svg`,
-  splat: `${DIR}/eggs/splat.svg`,
+  egg: `${DIR}/eggs/egg.webp`,
+  splat: `${DIR}/eggs/splat.webp`,
 };

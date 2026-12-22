@@ -49,7 +49,7 @@
 
 /* The chickens' eggs are brown, so you can tell them from yours. */
 .egg.enemy {
-  filter: sepia(1) saturate(2.2) brightness(0.72);
+  filter: brightness(0.55) sepia(1) saturate(2) hue-rotate(-16deg);
 }
 
 .splat {

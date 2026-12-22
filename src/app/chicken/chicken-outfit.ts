@@ -1,5 +1,20 @@
 export const SKINS = ['classic', 'brown', 'black', 'golden', 'zombie', 'rainbow', 'silkie', 'polish'] as const;
-export const HATS = ['none', 'party', 'cowboy', 'crown', 'beanie', 'chef'] as const;
+export const HATS = [
+  'none',
+  'party',
+  'cowboy',
+  'crown',
+  'chef',
+  'pirate',
+  'tophat',
+  'sombrero',
+  'clown',
+  'santa',
+  'viking',
+  'football',
+  'police',
+  'ninja',
+] as const;
 export const EYES = ['normal', 'sunglasses', 'hearts', 'monocle'] as const;
 export const ITEMS = ['none', 'banana', 'duck', 'baguette', 'balloon'] as const;
 
@@ -7,6 +22,9 @@ export type Skin = (typeof SKINS)[number];
 export type Hat = (typeof HATS)[number];
 export type Eyes = (typeof EYES)[number];
 export type Item = (typeof ITEMS)[number];
+
+/** Helmets that cover the eyes, so nothing fits under them. */
+const COVERS_FACE: readonly Hat[] = ['viking', 'football'];
 
 export interface ChickenOutfit {
   skin: Skin;
@@ -29,8 +47,16 @@ const LABELS: Record<Skin | Hat | Eyes | Item, string> = {
   party: 'a party hat',
   cowboy: 'a cowboy hat',
   crown: 'a crown',
-  beanie: 'a beanie',
   chef: 'a chef hat',
+  pirate: 'a pirate hat',
+  tophat: 'a top hat',
+  sombrero: 'a sombrero',
+  clown: 'a clown hat',
+  santa: 'a Santa hat',
+  viking: 'a Viking helmet',
+  football: 'a football helmet',
+  police: 'a police cap',
+  ninja: 'a ninja headband',
   sunglasses: 'sunglasses',
   hearts: 'heart glasses',
   monocle: 'a monocle',
@@ -57,14 +83,12 @@ function pick<T>(list: readonly T[], rng: () => number): T {
   return list[index];
 }
 
-/** Every option of every layer is equally likely. */
+/** Every option of every layer is equally likely, but there are no glasses under a full-face helmet. */
 export function randomOutfit(rng: () => number = Math.random): ChickenOutfit {
-  return {
-    skin: pick(SKINS, rng),
-    hat: pick(HATS, rng),
-    eyes: pick(EYES, rng),
-    item: pick(ITEMS, rng),
-  };
+  const skin = pick(SKINS, rng);
+  const hat = pick(HATS, rng);
+  const eyes = COVERS_FACE.includes(hat) ? 'normal' : pick(EYES, rng);
+  return { skin, hat, eyes, item: pick(ITEMS, rng) };
 }
 
 /** For screen readers, e.g. "golden chicken with a crown, sunglasses, a banana". */

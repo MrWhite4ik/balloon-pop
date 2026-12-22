@@ -9,7 +9,7 @@
   z-index: 2;
 }
 
-/* Marks your chicken: an orange ring at its feet and a label over its head. */
+/* Marks your chicken: an orange ring at its feet and a label above it, clear of the cap. */
 :host::before {
   content: '';
   position: absolute;
@@ -24,7 +24,7 @@
 
 .you {
   position: absolute;
-  top: 4%;
+  top: -12%;
   left: 50%;
   translate: -50% 0;
   padding: 2px 8px;
@@ -37,20 +37,26 @@
 }
 
 /* All poses are loaded up front and only the current one is shown, so switching never flickers. */
-img {
+.pose {
   position: absolute;
   inset: 0;
-  width: 100%;
   visibility: hidden;
-  user-select: none;
 }
 
-img.shown {
+.pose.shown {
   visibility: visible;
 }
 
-img.flipped {
+.pose.flipped {
   transform: scaleX(-1);
+}
+
+img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  user-select: none;
 }
 
 /* Hit by an egg: flash red. */
